@@ -1,0 +1,32 @@
+flowchart TB
+    start(["01 运行入库脚本 · python -m scripts.ingest_rag · 查询所有上架产品"])
+    pdf["02 定位条款 PDF · Product.clause_name · data/raw/kb 对应文件"]
+    mineru["03 MinerU 解析 · 云端 PDF 解析 · 取得 Markdown"]
+    optimize["04 ARK 整理格式 · 整理标题层级与正文 · 当前使用 LLM 输出继续入库"]
+    parents["05 创建父块 · 按 Markdown 标题切分 · 生成 UUID / product_id / 章节路径"]
+    children["06 创建子块 · 500 字符，重叠 50 · 元数据：parent_id + product_id"]
+    delete["07 删除旧子块 · 集合存在时删除该产品旧记录 · 此时尚未替换 PostgreSQL 父块"]
+    add["08 添加新子块 · Milvus.add_documents · 调用 Ollama 向量化并写入子块"]
+    parentTx[("09 事务替换父块 · PostgreSQL：删除旧父块 + add_all · 成功提交，失败则回滚本次事务")]
+    done(["10 当前产品处理完成 · 循环处理下一产品 · 所有产品完成后关闭资源"])
+    risk["当前必须补齐的一致性保护 · Milvus 与 PostgreSQL 不在同一事务；中途失败可能留下新旧数据不一致。 · 需要入库版本、发布状态、失败补偿和缺失父块处理。"]
+    start --> pdf
+    pdf --> mineru
+    mineru --> optimize
+    optimize --> parents
+    parents --> children
+    children --> delete
+    delete --> add
+    add --> parentTx
+    parentTx --> done
+    delete -.->|"跨存储风险"| risk
+    classDef step fill:#EAF2FC,stroke:#6B92BC,color:#263A52
+    class pdf,parents,children,add step
+    classDef data fill:#F1EBF8,stroke:#A086BE,color:#263A52
+    class parentTx data
+    classDef client fill:#E6F4EF,stroke:#74A793,color:#263A52
+    class start,done client
+    classDef external fill:#EFF2F5,stroke:#96A1AD,color:#263A52
+    class mineru,optimize external
+    classDef pending fill:#FFF1D9,stroke:#D6A154,color:#263A52
+    class delete,risk pending

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1120" viewBox="0 0 1500 1120" role="img">
+<title>安心保 · 应用启动与关闭流程</title>
+<desc>对应 app/main.py｜模块导入副作用、lifespan 初始化和关闭顺序</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#73869E"/></marker></defs>
+<rect width="1500" height="1120" fill="#F7F9FC"/>
+<text x="40" y="40" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="34" font-weight="700" fill="#263A52">安心保 · 应用启动与关闭流程</text>
+<text x="40" y="79" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#63758D">对应 app/main.py｜模块导入副作用、lifespan 初始化和关闭顺序</text>
+<rect x="40" y="115" width="1410" height="500" rx="18" fill="#FFFFFF" stroke="#D5DFEA" stroke-width="2"/>
+<rect x="40" y="690" width="1410" height="290" rx="18" fill="#FFFFFF" stroke="#D5DFEA" stroke-width="2"/>
+<polyline points="400,245 570,245" fill="none" stroke="#73869E" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="890,245 1060,245" fill="none" stroke="#73869E" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1220,300 1220,425" fill="none" stroke="#73869E" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1060,480 890,480" fill="none" stroke="#73869E" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="570,480 400,480" fill="none" stroke="#73869E" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="240,535 240,785" fill="none" stroke="#73869E" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="400,840 570,840" fill="none" stroke="#73869E" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="890,840 1060,840" fill="none" stroke="#73869E" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="58" y="140" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#4E6681">应用启动</text>
+<text x="58" y="715" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#4E6681">lifespan 退出：finally 中依次关闭</text>
+<rect x="80" y="190" width="320" height="110" rx="12" fill="#EAF2FC" stroke="#6B92BC" stroke-width="2"/>
+<text x="240.0" y="219.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" fill="#263A52">01 导入配置与模块</text>
+<text x="240.0" y="248.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#52677E">Settings / 模型客户端</text>
+<text x="240.0" y="273.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#52677E">RAG 包可能在导入链中初始化</text>
+<rect x="570" y="190" width="320" height="110" rx="12" fill="#EAF2FC" stroke="#6B92BC" stroke-width="2"/>
+<text x="730.0" y="219.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" fill="#263A52">02 创建 FastAPI 应用</text>
+<text x="730.0" y="248.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#52677E">注册 CORS / 全局异常处理</text>
+<text x="730.0" y="273.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#52677E">注册产品、会话、聊天路由</text>
+<rect x="1060" y="190" width="320" height="110" rx="12" fill="#EAF2FC" stroke="#6B92BC" stroke-width="2"/>
+<text x="1220.0" y="219.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" fill="#263A52">03 检查业务数据库</text>
+<text x="1220.0" y="248.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#52677E">lifespan 进入 try</text>
+<text x="1220.0" y="273.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#52677E">SQLAlchemy 执行 SELECT 1</text>
+<rect x="1060" y="425" width="320" height="110" rx="12" fill="#EAF2FC" stroke="#6B92BC" stroke-width="2"/>
+<text x="1220.0" y="454.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" fill="#263A52">04 初始化 Checkpointer</text>
+<text x="1220.0" y="483.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#52677E">打开 psycopg 专用连接池</text>
+<text x="1220.0" y="508.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#52677E">AsyncPostgresSaver.setup</text>
+<rect x="570" y="425" width="320" height="110" rx="12" fill="#EAF2FC" stroke="#6B92BC" stroke-width="2"/>
+<text x="730.0" y="454.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" fill="#263A52">05 初始化主 Graph</text>
+<text x="730.0" y="483.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#52677E">编译主图与子图</text>
+<text x="730.0" y="508.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#52677E">绑定 Checkpointer</text>
+<rect x="80" y="425" width="320" height="110" rx="25" fill="#E6F4EF" stroke="#74A793" stroke-width="2"/>
+<text x="240.0" y="454.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" fill="#263A52">06 保存 Agent 并提供服务</text>
+<text x="240.0" y="483.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#52677E">app.state.agent = agent</text>
+<text x="240.0" y="508.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#52677E">yield 后接收 HTTP / SSE 请求</text>
+<rect x="80" y="785" width="320" height="110" rx="12" fill="#EAF2FC" stroke="#6B92BC" stroke-width="2"/>
+<text x="240.0" y="814.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" fill="#263A52">07 close_rag()</text>
+<text x="240.0" y="843.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#52677E">关闭 MinerU 客户端</text>
+<text x="240.0" y="868.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#52677E">关闭 Milvus 客户端</text>
+<rect x="570" y="785" width="320" height="110" rx="12" fill="#EAF2FC" stroke="#6B92BC" stroke-width="2"/>
+<text x="730.0" y="827.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" fill="#263A52">08 close_database()</text>
+<text x="730.0" y="856.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#52677E">释放 SQLAlchemy 引擎连接池</text>
+<rect x="1060" y="785" width="320" height="110" rx="12" fill="#EAF2FC" stroke="#6B92BC" stroke-width="2"/>
+<text x="1220.0" y="827.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" fill="#263A52">09 close_checkpointer()</text>
+<text x="1220.0" y="856.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" fill="#52677E">关闭 psycopg Checkpointer 连接池</text>
+<rect x="304.0" y="650" width="200.0" height="26" rx="4" fill="#FFFFFF"/>
+<text x="404" y="663" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#536A85">停止服务 / 退出 lifespan</text>
+<text x="40" y="1071" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="400" fill="#64748B">RAG 全局对象可能随包导入提前初始化；/health 当前仅返回进程状态，不能代替模型与知识库就绪检查。</text>
+</svg>

@@ -1,0 +1,30 @@
+from typing import Literal,TypedDict,Annotated
+
+from langgraph.graph import MessagesState
+from pydantic import BaseModel, Field
+from langchain_core.messages import BaseMessage
+from langgraph.graph.message import add_messages
+
+# 路由意图常量
+Intent = Literal[
+    "chitchat",
+    "recommendation_plan",
+    "claim",
+    "human_handoff",
+    "fallback",
+]
+
+
+class RouteResult(BaseModel):
+    """意图识别结果"""
+
+    intent: Intent = Field(description="本轮消息应该进入的工作流")
+    reason: str = Field(description="判断该意图的理由")
+
+class InsuranceAgentState(TypedDict):
+    """保险顾问主Graph状态"""
+
+    previous_workflow: Intent
+    active_workflow: Intent
+    messages:Annotated[list[BaseMessage],add_messages]
+    # add_messages:相同id的消息更新，新id的消息进行追加

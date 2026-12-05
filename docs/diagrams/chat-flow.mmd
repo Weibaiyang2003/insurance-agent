@@ -1,0 +1,46 @@
+flowchart TB
+    request(["用户发送问题 · thread_id + message"])
+    validate["POST /api/v1/chat · ChatRequest 参数校验 · ChatService 查询会话归属"]
+    owner{"属于当前用户？"}
+    reject["会话不存在或无权访问 · 抛出 ChatThreadNotFound"]
+    restore["调用主 Graph · 以 thread_id 恢复状态 · 加入本轮 HumanMessage"]
+    persist[("Postgres Checkpointer · 执行期间按步骤保存状态 · 不是先存完整回复再开始流式展示")]
+    social{"命中规则寒暄？"}
+    greeting["直接生成固定回复 · 问候 / 感谢 / 再见 · 跳过模型意图识别"]
+    intent["模型识别意图 · route_model.invoke · 读取上一轮工作流与回复"]
+    chitchat["普通闲聊 · 闲聊子图调用模型 · 连续轮数达到上限后引导回业务"]
+    advisor["保险顾问 Agent · 生成答案或发起工具调用 · 也可直接追问补充信息"]
+    other["其他意图 · claim / human_handoff：占位回复 · fallback：兜底回复"]
+    tool["工具执行 · 候选产品：Service → SQL · 条款检索：Ollama → Milvus → 父块"]
+    sse["ChatService 转换流事件 · message：文本增量；done：运行结束 · 前端通过 fetch 消费 SSE 并逐段追加回答"]
+    finish(["本轮结束 · 历史由 Checkpointer 持久化"])
+    request --> validate
+    validate --> owner
+    owner -->|"否"| reject
+    owner -->|"是"| restore
+    restore -.->|"执行期间"| persist
+    restore --> social
+    social -->|"是"| greeting
+    social -->|"否"| intent
+    intent -->|"chitchat"| chitchat
+    intent -->|"recommendation_plan"| advisor
+    intent -->|"其余三类"| other
+    advisor -->|"调用工具"| tool
+    tool -->|"工具结果"| advisor
+    advisor -->|"答复 / 追问"| sse
+    greeting --> sse
+    chitchat --> sse
+    other --> sse
+    sse --> finish
+    classDef step fill:#EAF2FC,stroke:#6B92BC,color:#263A52
+    class validate,restore,greeting,intent,chitchat,advisor,tool,sse step
+    classDef data fill:#F1EBF8,stroke:#A086BE,color:#263A52
+    class persist data
+    classDef client fill:#E6F4EF,stroke:#74A793,color:#263A52
+    class request,finish client
+    classDef pending fill:#FFF1D9,stroke:#D6A154,color:#263A52
+    class other pending
+    classDef error fill:#FCEBEA,stroke:#CD8E8A,color:#263A52
+    class reject error
+    classDef decision fill:#FFF5DB,stroke:#CEAB57,color:#263A52
+    class owner,social decision

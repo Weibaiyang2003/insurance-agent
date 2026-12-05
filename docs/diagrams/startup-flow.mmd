@@ -1,0 +1,26 @@
+flowchart TB
+    subgraph init["应用启动"]
+        imports["01 导入配置与模块 · Settings / 模型客户端 · RAG 包可能在导入链中初始化"]
+        app["02 创建 FastAPI 应用 · 注册 CORS / 全局异常处理 · 注册产品、会话、聊天路由"]
+        database["03 检查业务数据库 · lifespan 进入 try · SQLAlchemy 执行 SELECT 1"]
+        checkpointer["04 初始化 Checkpointer · 打开 psycopg 专用连接池 · AsyncPostgresSaver.setup"]
+        graphInit["05 初始化主 Graph · 编译主图与子图 · 绑定 Checkpointer"]
+        serve(["06 保存 Agent 并提供服务 · app.state.agent = agent · yield 后接收 HTTP / SSE 请求"])
+    end
+    subgraph close["lifespan 退出：finally 中依次关闭"]
+        ragClose["07 close_rag() · 关闭 MinerU 客户端 · 关闭 Milvus 客户端"]
+        dbClose["08 close_database() · 释放 SQLAlchemy 引擎连接池"]
+        saverClose["09 close_checkpointer() · 关闭 psycopg Checkpointer 连接池"]
+    end
+    imports --> app
+    app --> database
+    database --> checkpointer
+    checkpointer --> graphInit
+    graphInit --> serve
+    serve -->|"停止服务 / 退出 lifespan"| ragClose
+    ragClose --> dbClose
+    dbClose --> saverClose
+    classDef step fill:#EAF2FC,stroke:#6B92BC,color:#263A52
+    class imports,app,database,checkpointer,graphInit,ragClose,dbClose,saverClose step
+    classDef client fill:#E6F4EF,stroke:#74A793,color:#263A52
+    class serve client

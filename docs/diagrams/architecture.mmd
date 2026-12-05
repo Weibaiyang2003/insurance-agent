@@ -1,0 +1,54 @@
+flowchart TB
+    subgraph frontend["本机入口"]
+        browser(["React 页面 · 产品首页 / 智能顾问 / 投保演示"])
+        vite(["Vite · 5175 · 开发服务与 /api 代理"])
+        offline["独立 CLI：ingest_rag · PDF → MinerU → ARK → 分块 → 双库"]
+    end
+    subgraph backend["FastAPI 后端进程 · 127.0.0.1:8008"]
+        api["Router + Schema + Depends · 产品 / 会话 / 聊天路由；参数校验、响应模型与异常处理"]
+        products["产品业务 · ProductService · ProductRepository"]
+        threads["会话业务 · ChatThreadService · ChatThreadRepository"]
+        chat["聊天业务 · ChatService · 校验会话归属 / 转换 SSE"]
+        saver[("Postgres Saver · AsyncPostgresSaver · 线程状态与历史读写")]
+        agent["LangGraph 主图 · 规则寒暄 / 意图路由 · 保险顾问 / 闲聊 / 占位节点"]
+        tools["Agent 工具与检索器 · 候选产品工具 / 条款工具 · ParentChunkRetriever"]
+    end
+    subgraph docker["Docker 项目 insurance-local · 独立网络与数据卷"]
+        postgres[("PostgreSQL 16 · 5433 · products / chat_threads / parent_chunks · checkpoints 等表均在 insurance 库")]
+        milvus[("Milvus 3 · 19531 · dense + BM25 sparse · 按 product_id 过滤子块")]
+        milvusInfra[("etcd + MinIO · Milvus 元数据 / 对象存储")]
+    end
+    subgraph models["模型服务"]
+        ark["云端 ARK · 对话生成 / 意图识别 · 离线整理 Markdown"]
+        ollama(["本机 Ollama · 11434 · qwen3-embedding:0.6b · Embedding：1024 维"])
+        ranker["云端 DashScope · gte-rerank-v2 · 由 Milvus 调用重排"]
+    end
+    browser -->|"访问"| vite
+    vite -->|"HTTP / SSE"| api
+    api -->|"产品"| products
+    api -->|"会话"| threads
+    api -->|"对话"| chat
+    products -->|"业务 SQL"| postgres
+    threads -->|"会话元数据"| postgres
+    threads -->|"历史 / 删除"| saver
+    chat -->|"thread_id"| agent
+    agent -->|"状态"| saver
+    saver -->|"检查点"| postgres
+    agent -->|"按需调用"| tools
+    agent -.->|"模型调用"| ark
+    tools -->|"复用 ProductService"| products
+    tools -->|"父块回查"| postgres
+    tools -->|"查询向量"| ollama
+    tools -->|"混合召回"| milvus
+    milvus -->|"依赖"| milvusInfra
+    milvus -.->|"重排"| ranker
+    classDef step fill:#EAF2FC,stroke:#6B92BC,color:#263A52
+    class api,products,threads,chat,agent,tools step
+    classDef data fill:#F1EBF8,stroke:#A086BE,color:#263A52
+    class saver,postgres,milvus,milvusInfra data
+    classDef client fill:#E6F4EF,stroke:#74A793,color:#263A52
+    class browser,vite,ollama client
+    classDef external fill:#EFF2F5,stroke:#96A1AD,color:#263A52
+    class ark,ranker external
+    classDef note fill:#FFFFFF,stroke:#B7C2D0,color:#263A52
+    class offline note

@@ -1,0 +1,55 @@
+# ============================================
+# 安心保项目 Git 忽略规则
+# ============================================
+
+# --- 敏感配置与本地凭据 ---
+.env
+.env.*
+.env.local
+!.env.example
+!**/.env.example
+deploy/milvus/user.yaml
+!deploy/milvus/user.yaml.example
+*.pem
+*.key
+
+# --- Python / uv / 测试与 Notebook 缓存 ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# --- 前端 Node / Vite / TypeScript 产物 ---
+node_modules/
+dist/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# --- 练习 Notebook 与临时解析产物（仅保留回归测试目录） ---
+agent-service/notebooks/*
+!agent-service/notebooks/regression/
+
+# --- 条款与费率表数据 ---
+agent-service/data/processed/
+# 如不希望将 20 份条款/费率表 PDF（约 16.96 MB）随仓库提交，可取消下面一行注释：
+agent-service/data/raw/
+
+# --- IDE / 系统文件 / 日志 ---
+.vscode/
+.idea/
+*.log
+logs/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
