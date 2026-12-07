@@ -1,8 +1,10 @@
-from uuid import UUID
-
-from langchain_core.messages import HumanMessage, AIMessage
+from langchain_core.messages import HumanMessage, AIMessage,ToolMessage,BaseMessage
 from langgraph.graph.state import CompiledStateGraph
 from sqlalchemy.ext.asyncio import AsyncSession
+from app.common.clause_sources import (
+    add_clause_sources_to_index,
+    find_referenced_clause_sources,
+)
 
 from .exceptions import ChatThreadNotFound
 from .repository import ChatThreadRepository
@@ -59,6 +61,103 @@ class ChatThreadService:
             # 4.返回
             return chat_thread
 
+    @staticmethod
+    def build_history_messages(raw_messages: list[BaseMessage]) -> list[ChatMessageResponse]:
+        """ 把 Checkpointer 消息转换成前端需要的会话历史。"""
+
+        # 每遇到一条用户消息，就开始新的一轮。
+        # 用户消息1 → AI调用工具 → 工具结果 → AI最终回答1
+        # 用户消息2 → AI最终回答2
+        turns: list[list[BaseMessage]] = []
+
+        for message in raw_messages:
+            if isinstance(message, HumanMessage):
+                turns.append([message])
+            elif turns:
+                turns[-1].append(message)
+
+        history = []
+
+        # 随轮次累积已经出现的来源，供后续回答再次引用。
+        source_index: dict[str, dict] = {}
+
+        for turn in turns:
+            add_clause_sources_to_index(turn, source_index)
+            history.append(ChatMessageResponse(role="user",content=turn[0].text))
+
+            # 从后向前找到本轮最后一条非空回答。
+            # 带 tool_calls 的 AI 消息属于调用工具的中间过程。
+            # next(..., None) :没有匹配项时返回 None。
+            answer = next(
+                (message
+                    for message in reversed(turn)
+                    if isinstance(message, AIMessage)
+                    and not message.tool_calls
+                    and message.text
+                ),
+                None,
+            )
+
+            if answer is None:
+                continue
+
+            additional_info = {
+                "clause_sources": [],
+                "candidate_products": [],
+            }
+
+            # 每轮单独去重，下一轮仍然可以引用相同条款或产品。
+            seen = set()
+
+            for message in turn:
+                if not isinstance(message, ToolMessage):
+                    continue
+
+                # 只提取成功的工具结果中的结构化数据。
+                if message.status != "success" or not isinstance(message.artifact, dict):
+                    continue
+
+                for field, id_field in (
+                    ("clause_sources", "source_id"),
+                    ("candidate_products", "id"),
+                ):
+                    for item in message.artifact.get(field) or []:
+                        if not isinstance(item, dict):
+                            continue
+
+                        item_id = item.get(id_field)
+                        if item_id is None:
+                            continue
+
+                        # 字段名也参与去重，区分条款与产品。
+                        key = (field, str(item_id))
+                        if key in seen:
+                            continue
+
+                        seen.add(key)
+                        additional_info[field].append(item)
+
+            # 回答可以复用之前检索过的条款；只补回实际引用且尚未添加的来源。
+            # source_index 按轮累积，因此不会用后续轮次的工具结果填充早期回答。
+            for source in find_referenced_clause_sources(answer.text, source_index):
+                key = ("clause_sources", str(source["source_id"]))
+                if key not in seen:
+                    seen.add(key)
+                    additional_info["clause_sources"].append(source)
+
+            # 将本轮工具结果和实际引用的历史条款附到最终回答上。
+            history.append(
+                ChatMessageResponse(
+                    role="assistant",
+                    content=answer.text,
+                    additional_info=additional_info,
+                )
+            )
+
+        return history
+
+
+
     async def get_chat_history(self, user_id: int, thread_id: str):
         # 1.校验当前会话是否属于当前用户
         chat_thread = await self.repository.required_owner(user_id, thread_id)
@@ -69,23 +168,13 @@ class ChatThreadService:
         config = {"configurable": {"thread_id": thread_id}}
         state_snapshot = await self.agent.aget_state(config)
 
-        # 3.封装历史消息
-        messages = []
-        # values中不一定有messages这个字段
-        for message in state_snapshot.values.get('messages', []):
-            # 判断类型，决定role
-            if isinstance(message, HumanMessage):
-                role = "user"
-            elif isinstance(message, AIMessage):
-                role = "assistant"
-            else:
-                continue
-
-            if message.text:
-                messages.append(ChatMessageResponse(role=role, content=message.text))
-
+        # 3.封装历史消息--- 按轮次恢复正文、条款来源和产品卡片
+        raw_messages = state_snapshot.values.get('messages', [])
+        messages = self.build_history_messages(raw_messages)
 
         return ChatHistoryResponse(
             thread_id = thread_id,
             messages = messages
         )
+
+            

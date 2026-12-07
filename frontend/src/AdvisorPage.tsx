@@ -585,8 +585,8 @@ function buildSourceRefs(content: string, sources: ClauseSource[]) {
 }
 
 function findSourceIndex(content: string, sourceId: string): number {
-  const pattern = new RegExp(`\\[?${escapeRegExp(sourceId)}\\]?`);
-  return content.search(pattern);
+  // 完整匹配方括号，避免短编号误匹配到旧 UUID 编号的前缀。
+  return content.indexOf(`[${sourceId}]`);
 }
 
 function ProductInfoPanel({
@@ -898,9 +898,10 @@ function buildHighlightedBlocks(answerContent: string, source: ClauseSource): Se
 
 function findReferenceSentence(content: string, sourceId: string): string | null {
   const normalized = content.replace(/\n+/g, ' ');
-  const pattern = new RegExp(`[^。！？.!?]*\\[?${escapeRegExp(sourceId)}\\]?[^。！？.!?]*[。！？.!?]?`);
+  const marker = `\\[${escapeRegExp(sourceId)}\\]`;
+  const pattern = new RegExp(`[^。！？.!?]*${marker}[^。！？.!?]*[。！？.!?]?`);
   const match = normalized.match(pattern);
-  return match?.[0]?.replace(new RegExp(`\\[?${escapeRegExp(sourceId)}\\]?`, 'g'), '').trim() || null;
+  return match?.[0]?.replace(new RegExp(marker, 'g'), '').trim() || null;
 }
 
 function textSimilarity(left: string, right: string): number {

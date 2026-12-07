@@ -35,7 +35,7 @@ class IntentRouter:
             model_provider=settings.llm.provider,
             api_key=settings.llm.api_key,
             base_url=settings.llm.base_url,
-            extra_body = {"thinking": {"type": "disabled"}}
+            extra_body={"enable_thinking": False}
         )
         # 给模型绑定结构化输出，让模型按照要求输出路由结果
         self.route_model = model.with_structured_output(RouteResult).with_config({

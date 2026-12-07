@@ -31,6 +31,9 @@ class ChatMessageResponse(BaseModel):
 
     role: Literal["user", "assistant"]
     content: str
+    # 保存条款来源(标题---内容)和候选产品(产品id and name)。
+    # 每条消息都会获得自己的空字典。
+    additional_info: dict[str, list[dict]] = Field(default_factory=dict)
 
 
 class ChatHistoryResponse(BaseModel):

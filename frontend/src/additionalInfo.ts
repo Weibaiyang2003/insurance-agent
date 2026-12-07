@@ -2,26 +2,44 @@ import type { AdditionalInfo, AdditionalPolicy, AdditionalProduct, ClauseSource 
 
 export function normalizeAdditionalInfo(raw: unknown): AdditionalInfo[] {
   if (!raw) return [];
+
   if (Array.isArray(raw)) {
     if (looksLikePolicies(raw)) return policyInfo(raw);
     return productInfo(raw, inferProductTitle(raw));
   }
+
   if (typeof raw !== 'object') return [];
 
   const record = raw as Record<string, unknown>;
   const wrappedSources = record.clause_sources ?? record.sources;
-  if (wrappedSources) {
-    return sourceInfo(wrappedSources);
-  }
-
-  const wrappedProducts = record.plan_items ?? record.candidate_products ?? record.candidates_products;
-  if (wrappedProducts) {
-    return productInfo(wrappedProducts, record.plan_items ? '推荐方案产品' : '候选产品');
-  }
-
+  const wrappedProducts =
+    record.plan_items ?? record.candidate_products ?? record.candidates_products;
   const wrappedPolicies = record.policies ?? record.policy_items;
-  if (wrappedPolicies) {
-    return policyInfo(wrappedPolicies);
+
+  if (
+    wrappedSources !== undefined ||
+    wrappedProducts !== undefined ||
+    wrappedPolicies !== undefined
+  ) {
+    const info: AdditionalInfo[] = [];
+
+    if (wrappedSources) {
+      info.push(...sourceInfo(wrappedSources));
+    }
+
+    if (wrappedProducts) {
+      info.push(
+        ...productInfo(
+          wrappedProducts,
+          record.plan_items ? '推荐方案产品' : '候选产品',
+        ),
+      );
+    }
+
+    if (wrappedPolicies) {
+      info.push(...policyInfo(wrappedPolicies));
+    }
+    return info;
   }
 
   if (looksLikePolicy(record)) {

@@ -1,5 +1,5 @@
 from pathlib import Path
-
+from pydantic import SecretStr
 from pydantic import AliasChoices, Field, computed_field, PostgresDsn
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -91,6 +91,10 @@ class RAGSettings(EnvSettings):
     # dashscope_base_url: str = Field(alias="DASHSCOPE_BASE_URL")
     # embedding_model:str = Field(alias='DASHSCOPE_EMBEDDING_MODEL')
 
+    # 精排模型
+    reranker_base_url: str = Field(alias="RERANKER_BASE_URL")
+    reranker_model: str = Field(alias="RERANKER_MODEL")
+    reranker_api_key: SecretStr = Field(alias="RERANKER_API_KEY")
 
 
     @computed_field

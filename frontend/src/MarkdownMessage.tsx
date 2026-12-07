@@ -241,8 +241,9 @@ function renderInline(
   const sourcePattern = sourceRefs.length
     ? sourceRefs.map((item) => escapeRegExp(item.sourceId)).join('|')
     : '';
+  // 引用收齐右方括号后再转换为角标，同时兼容短编号和旧 UUID 编号。
   const pattern = new RegExp(
-    `(\\[[^\\]]+\\]\\([^)]+\\)|\\*\\*[^*]+\\*\\*|\`[^\`]+\`${sourcePattern ? `|\\[?(?:${sourcePattern})\\]?` : ''})`,
+    `(\\[[^\\]]+\\]\\([^)]+\\)|\\*\\*[^*]+\\*\\*|\`[^\`]+\`${sourcePattern ? `|\\[(?:${sourcePattern})\\]` : ''})`,
     'g',
   );
   let lastIndex = 0;

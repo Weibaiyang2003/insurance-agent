@@ -37,7 +37,7 @@ class ChitChatWorkflow:
             model_provider=settings.llm.provider,
             api_key=settings.llm.api_key,
             base_url=settings.llm.base_url,
-            extra_body = {"thinking": {"type": "disabled"}}
+            extra_body={"enable_thinking": False}
         )
 
 
