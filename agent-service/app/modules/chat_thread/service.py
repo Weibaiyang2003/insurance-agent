@@ -5,6 +5,7 @@ from app.common.clause_sources import (
     add_clause_sources_to_index,
     find_referenced_clause_sources,
 )
+from app.common.interrupts import extract_pending_interrupt
 
 from .exceptions import ChatThreadNotFound
 from .repository import ChatThreadRepository
@@ -69,6 +70,7 @@ class ChatThreadService:
         # 用户消息1 → AI调用工具 → 工具结果 → AI最终回答1
         # 用户消息2 → AI最终回答2
         turns: list[list[BaseMessage]] = []
+        
 
         for message in raw_messages:
             if isinstance(message, HumanMessage):
@@ -105,7 +107,6 @@ class ChatThreadService:
                 "clause_sources": [],
                 "candidate_products": [],
             }
-
             # 每轮单独去重，下一轮仍然可以引用相同条款或产品。
             seen = set()
 
@@ -120,6 +121,7 @@ class ChatThreadService:
                 for field, id_field in (
                     ("clause_sources", "source_id"),
                     ("candidate_products", "id"),
+                    ("plan_items", "id"),
                 ):
                     for item in message.artifact.get(field) or []:
                         if not isinstance(item, dict):
@@ -135,7 +137,8 @@ class ChatThreadService:
                             continue
 
                         seen.add(key)
-                        additional_info[field].append(item)
+                        # 首次收集到某类数据时，才创建对应列表。 因此没有保存方案时，响应中不会出现 plan_items
+                        additional_info.setdefault(field, []).append(item)
 
             # 回答可以复用之前检索过的条款；只补回实际引用且尚未添加的来源。
             # source_index 按轮累积，因此不会用后续轮次的工具结果填充早期回答。
@@ -164,9 +167,11 @@ class ChatThreadService:
         if not chat_thread:
             # raise: 就是指扔出去一个异常，代码会立刻终止，结束运行，把异常扔给调用者
             raise ChatThreadNotFound()
+        # 结束归属查询产生的只读事务，释放连接
+        await self.session.rollback()
         # 2.查询会话历史
-        config = {"configurable": {"thread_id": thread_id}}
-        state_snapshot = await self.agent.aget_state(config)
+        config = {"configurable": {"thread_id": thread_id,'user_id':user_id}}
+        state_snapshot = await self.agent.aget_state(config,subgraphs=True)
 
         # 3.封装历史消息--- 按轮次恢复正文、条款来源和产品卡片
         raw_messages = state_snapshot.values.get('messages', [])
@@ -174,7 +179,8 @@ class ChatThreadService:
 
         return ChatHistoryResponse(
             thread_id = thread_id,
-            messages = messages
+            messages = messages,
+            interrupt=extract_pending_interrupt(state_snapshot)
         )
 
             

@@ -2,11 +2,25 @@ from decimal import Decimal
 import json
 from langchain.tools import tool
 from fastapi.encoders import jsonable_encoder
+from langchain_core.runnables import RunnableConfig
+from typing import Any
 
+from .schemas import SavePlanItemInput
+from app.modules.insurance_plan.repository import InsurancePlanRepository
+from app.modules.insurance_plan.schemas import (
+    InsurancePlanSaveRequest,
+)
+from app.modules.insurance_plan.exceptions import InsurancePlanNotFound,InsurancePlanInvalidRequest
+from app.modules.insurance_plan.service import InsurancePlanService
 from app.infra.database import AsyncSessionFactory
 from app.modules.product.models import Product
 from app.modules.product.service import ProductService
 from app.rag.models import ParentChunk
+
+from langgraph.types import interrupt
+from pydantic import ValidationError
+from app.core.exceptions import ApplicationError
+    
 
 # 工具的三要素：工具名，工具描述，工具参数
 @tool(response_format='content_and_artifact')
@@ -111,3 +125,190 @@ async def retrieve_insurance_clause(
     )
 
     return content, artifact
+
+@tool
+async def get_current_insurance_plan(config:RunnableConfig)->str:
+    """查询当前用户最近一份尚未全部投保的保险方案。
+
+    当用户询问自己的方案，或希望调整已经保存的方案时使用。
+    返回方案名称、预算、产品及各方案项的投保状态。
+    """
+    # 1. 从运行配置中读取用户信息
+    user_id = (config.get('configurable') or {}).get('user_id')
+    if user_id is None:
+        return "查询方案失败：运行配置中缺少 user_id，无法确定当前用户。"
+    
+    # 2. 复用已有方案服务，只读取当前方案
+    try:
+        async with AsyncSessionFactory() as session:
+            service = InsurancePlanService(session)
+            current_plan = await service.get_current_plan(user_id)
+    except InsurancePlanNotFound:
+        return "当前用户还没有未完成投保的保险方案。"
+    
+    # 3. 转为JSON数据，避免UUID等类型无法序列化
+    data = current_plan.model_dump(mode='json')
+
+    # 4. 给模型保留调整方案需要的信息
+    model_data = {
+        "plan_name": data["plan_name"],
+        "summary": data["summary"],
+        "status": data["status"],
+        "annual_premium_budget": data["annual_premium_budget"],
+        "insured_profile": data["insured_profile"],
+        "items": [
+            {
+                "product_id": item["product_id"],
+                "name": item["product"]["name"],
+                "category": item["category"],
+                "priority": item["priority"],
+                "annual_premium_budget": item["annual_premium_budget"],
+                "recommendation_reason": item["recommendation_reason"],
+                "status": item["status"],
+            }
+            for item in data["items"]
+        ],
+    }
+    return (
+        "当前保险方案如下，调整时必须保留已投保的方案项：\n"
+        + json.dumps(model_data, ensure_ascii=False, indent=2)
+    )
+
+async def _prepare_insurance_plan(user_id:int,save_request:InsurancePlanSaveRequest)->dict[str,Any]:
+    """ 只读取效验方案并生成审批预览，不写入方案或方案项 """
+
+    async with AsyncSessionFactory() as session:
+        repository = InsurancePlanRepository(session)
+
+        # 1. 批量查询真实产品，效验产品存在性以及险种
+        products = await repository.get_products_by_ids([item.product_id for item in save_request.items])
+
+        for item in save_request.items:
+            product = products.get(item.product_id)
+
+            if not product:
+                raise InsurancePlanInvalidRequest(f"产品 {item.product_id}不存在，请重新查询候选产品")
+            
+            if item.category and item.category != product.category:
+                raise InsurancePlanInvalidRequest(
+                    f"产品 {item.product_id} 的险种不匹配，请使用产品的真实分类。"
+                )
+        # 2. 当前方案中已投保的产品必须保留。
+        _, old_pairs = await repository.get_current_owned_with_items(user_id)
+        requested_ids = {item.product_id for item in save_request.items}
+
+        if any(
+            old_item.status == "insured"
+            and old_item.product_id not in requested_ids
+            for old_item, _ in old_pairs
+        ):
+            raise InsurancePlanInvalidRequest(
+                "当前方案中已有已投保的产品，请保留这些方案项后重新提交。"
+            )
+
+        # 3. 产品名和险种取自数据库，预算转换为字符串。
+        preview_items = [
+            {
+                "product_id": item.product_id,
+                "name": products[item.product_id].name,
+                "category": products[item.product_id].category,
+                "priority": item.priority,
+                "annual_premium_budget": (
+                    str(item.annual_premium_budget.quantize(Decimal("0.01")))
+                    if item.annual_premium_budget is not None
+                    else None
+                ),
+                "recommendation_reason": item.recommendation_reason,
+            }
+            for item in save_request.items
+        ]
+
+    # 4. 到这里数据库会话已关闭，后续可以安全等待人工确认。
+    budgets = [
+        item.annual_premium_budget
+        for item in save_request.items
+        if item.annual_premium_budget is not None
+    ]
+
+    total_budget = (
+        str(sum(budgets, Decimal("0")).quantize(Decimal("0.01")))
+        if budgets
+        else None
+    )
+
+    return {
+        "plan_name": save_request.plan_name,
+        "summary": save_request.summary,
+        "annual_premium_budget": total_budget,
+        "items": preview_items,
+    }
+
+
+@tool(response_format='content_and_artifact')
+async def save_insurance_plan(plan_name:str,items:list[SavePlanItemInput],config:RunnableConfig,
+                              summary:str|None=None,insured_profile:dict[str,Any]|None=None)->tuple[str,dict[str,Any]]:
+    """提交保险组合方案供用户确认，确认通过后保存。
+    Args:
+        plan_name: 方案名称。
+        items: 方案产品列表，产品 ID 必须来自真实候选产品查询。
+        summary: 方案摘要。
+        insured_profile: 被保人画像，例如年龄、职业和预算。
+    """
+    # 1. 效验参数，读取真实产品并生成预览
+    user_id = (config.get('configurable') or {}).get('user_id')
+    if not user_id:
+        return "保存方案失败：无法确定用户信息",{}
+    
+    try:
+        save_request = InsurancePlanSaveRequest(plan_name=plan_name,items= items,summary=summary,insured_profile=insured_profile)
+    except ValidationError as exc:
+        return f"方案参数不正确，请调整后重试：{exc}",{}
+    
+    try:
+        preview_plan = await _prepare_insurance_plan(user_id,save_request)
+    except ApplicationError as exc:
+        return f"方案暂时不能提交确认：{exc.message}",{}
+    
+    # 2. 预览查询的数据库会话已经关闭，交给langgraph进行中断
+    decision = interrupt({
+        "plan":preview_plan,
+        "confirm_info":"请确认是否保存以下保险方案",
+        'action':["approve",'reject'],
+    })
+
+    # 3. 恢复后由用户决定处理
+    if not isinstance(decision,dict) or decision.get('action') !='approve':
+        reject_reason = (decision.get('reject_reason') if isinstance(decision,dict) else None) or "用户未填写拒绝理由"
+
+        return f"用户取消了保存方案，拒绝原因是：{reject_reason}。\n 请结合用户意见继续调整方案，不要重复直接保存原方案。",{}
+    
+    try:
+        async with AsyncSessionFactory() as session:
+            service = InsurancePlanService(session)
+            saved = await service.save_current_plan(user_id,save_request)
+    
+    except ApplicationError as exc:
+        return f"保存方案失败：{exc.message}, 请调整后重试。", {}
+    
+    # 转为json数据
+    data = saved.model_dump(mode='json')
+
+    plan_items = [
+        {
+            **item["product"],
+            "id": item["id"],
+            "plan_id": item["plan_id"],
+            "product_id": item["product_id"],
+            "priority": item["priority"],
+            "annual_premium_budget": item["annual_premium_budget"],
+            "recommendation_reason": item["recommendation_reason"],
+            "status": item["status"],
+        }
+        for item in data["items"]
+    ]
+    return (
+        f"保险方案「{saved.plan_name}」已保存成功"
+        f"（共 {len(saved.items)} 款产品），"
+        "用户可在下方推荐方案产品卡片中点击“去投保”办理。",
+        {"plan_items": plan_items},
+    )

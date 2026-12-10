@@ -5,6 +5,8 @@ from pydantic import BaseModel, Field
 from langchain_core.messages import BaseMessage
 from langgraph.graph.message import add_messages
 
+from app.modules.insurance_plan.schemas import InsurancePlanItemSaveRequest
+
 # 路由意图常量
 Intent = Literal[
     "chitchat",
@@ -27,3 +29,7 @@ class InsuranceAgentState(TypedDict):
     active_workflow: Intent
     messages:Annotated[list[BaseMessage],add_messages]
     # add_messages:相同id的消息更新，新id的消息进行追加
+
+class SavePlanItemInput(InsurancePlanItemSaveRequest):
+    """顾问提交的方案产品项，product_id 必须来自真实候选产品查询结果。"""
+

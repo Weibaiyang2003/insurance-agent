@@ -2,7 +2,7 @@ from datetime import datetime
 from uuid import UUID
 
 from pydantic import Field, field_validator, BaseModel
-
+from typing import Any
 
 class ChatThreadCreate(BaseModel):
     """创建会话请求"""
@@ -41,3 +41,5 @@ class ChatHistoryResponse(BaseModel):
 
     thread_id: UUID
     messages: list[ChatMessageResponse]
+    # 当前会话的待审批方案
+    interrupt: dict[str,Any]|None = None

@@ -19,6 +19,13 @@ def get_chat_service(
     agent = request.app.state.agent
     return ChatService(session, agent)
 
+async def get_prepared_chat(
+    request: ChatRequest,
+    user_id: Annotated[int, Header(alias="x-user-id")],
+    service: ChatService = Depends(get_chat_service),
+) -> dict:
+    return await service.prepare_chat(user_id, request)
+
 # sse两步走：
 # 1.响应类型response_class=EventSourceResponse，标记响应格式是event_stream格式
 # 2.返回值必须用ServerSentEvent包装
@@ -27,10 +34,11 @@ def get_chat_service(
 async def chat(
     request: ChatRequest,
     user_id: Annotated[int, Header(alias="x-user-id")],
-    service: ChatService=Depends(get_chat_service)
+    service: ChatService=Depends(get_chat_service),
+    prepared: dict=Depends(get_prepared_chat)
 ):
     # Generator, 用yield不断生成内容，形成动态列表
-    async for sse in service.chat_stream(user_id, request):
+    async for sse in service.chat_stream(user_id, request,prepared=prepared):
         yield sse
 
 # from asyncio import sleep

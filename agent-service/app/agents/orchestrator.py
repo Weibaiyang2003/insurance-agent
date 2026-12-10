@@ -69,7 +69,7 @@ def extract_recent_message(
 # 1. 定义节点
 
 # 1.1 意图识别节点
-def route_node(state:InsuranceAgentState):
+async def route_node(state:InsuranceAgentState):
     # 获取上一轮的路由结果
     previous_workflow = state.get('active_workflow') or "无"
 
@@ -86,7 +86,7 @@ def route_node(state:InsuranceAgentState):
     
     # 路由结果
     started = perf_counter()
-    result  = router.route(query,context)
+    result  = await router.route(query,context)
     logger.info(f"意图识别耗时: {perf_counter() - started:.2f} 秒")
 
     if isinstance(result,str):

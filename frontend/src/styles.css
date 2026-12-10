@@ -674,11 +674,26 @@ a {
   border-top: 0;
 }
 
+.chat-scroll-wrap {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
 .chat-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   padding: 22px;
+}
+
+.chat-jump-latest {
+  position: absolute;
+  right: 22px;
+  bottom: 16px;
+  z-index: 1;
+  box-shadow: 0 3px 12px rgb(28 52 52 / 15%);
 }
 
 .chat-loading,
@@ -1661,6 +1676,7 @@ a {
   }
 
   .chat-panel {
+    height: 640px;
     min-height: 640px;
   }
 

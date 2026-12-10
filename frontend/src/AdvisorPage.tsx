@@ -1,4 +1,5 @@
 import {
+  ArrowDownOutlined,
   ArrowLeftOutlined,
   CheckCircleOutlined,
   CustomerServiceOutlined,
@@ -13,7 +14,8 @@ import {
   StopOutlined,
 } from '@ant-design/icons';
 import { Alert, Button, Drawer, Empty, Input, Modal, Popconfirm, Spin } from 'antd';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { UIEvent } from 'react';
 
 import { attachInfoToLastAssistantMessage, normalizeAdditionalInfo } from './additionalInfo';
 import {
@@ -60,12 +62,29 @@ export function AdvisorPage({ session, onBack, onSessionExpired, onApplyProduct 
   const [rejectReason, setRejectReason] = useState('');
   const [selectedSource, setSelectedSource] = useState<SelectedSource | null>(null);
   const [planItemStatuses, setPlanItemStatuses] = useState<Record<string, ProductPlanStatus>>({});
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+  const chatScrollRef = useRef<HTMLDivElement | null>(null);
+  const followLatestRef = useRef(true);
   const userId = session.user.id;
   const planIdsKey = useMemo(
     () => collectPlanIds(messages, pendingInterrupt).join('|'),
     [messages, pendingInterrupt],
   );
+
+  const scrollToLatest = useCallback(() => {
+    const container = chatScrollRef.current;
+    if (!container) return;
+    followLatestRef.current = true;
+    container.scrollTop = container.scrollHeight;
+    setShowScrollToBottom(false);
+  }, []);
+
+  function handleChatScroll(event: UIEvent<HTMLDivElement>) {
+    const container = event.currentTarget;
+    const atBottom = container.scrollHeight - container.clientHeight - container.scrollTop <= 1;
+    followLatestRef.current = atBottom;
+    setShowScrollToBottom(!atBottom);
+  }
 
   const loadMessages = useCallback(async (threadId: string) => {
     setLoadingMessages(true);
@@ -193,9 +212,15 @@ export function AdvisorPage({ session, onBack, onSessionExpired, onApplyProduct 
     };
   }, [loadMessages, onSessionExpired, userId]);
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [messages, sending]);
+  useLayoutEffect(() => {
+    followLatestRef.current = true;
+    setShowScrollToBottom(false);
+  }, [activeThreadId]);
+
+  useLayoutEffect(() => {
+    // 只有仍在底部时才跟随更新，保留用户向上阅读的位置。
+    if (followLatestRef.current) scrollToLatest();
+  }, [messages, pendingInterrupt, sending, loadingMessages, scrollToLatest]);
 
   useEffect(() => {
     const planIds = planIdsKey ? planIdsKey.split('|') : [];
@@ -226,6 +251,7 @@ export function AdvisorPage({ session, onBack, onSessionExpired, onApplyProduct 
   async function sendMessage() {
     const content = input.trim();
     if (!content || sending) return;
+    scrollToLatest();
     setInput('');
     setSending(true);
     setError(null);
@@ -266,6 +292,7 @@ export function AdvisorPage({ session, onBack, onSessionExpired, onApplyProduct 
 
   async function submitDecision(action: 'approve' | 'reject', reason?: string) {
     if (!activeThreadId || sending) return;
+    scrollToLatest();
     const decision =
       action === 'approve'
         ? { action: 'approve' }
@@ -387,47 +414,57 @@ export function AdvisorPage({ session, onBack, onSessionExpired, onApplyProduct 
 
         <section className="chat-panel">
           {error ? <Alert className="chat-alert" type="error" showIcon message={error} /> : null}
-          <div className="chat-scroll">
-            {loadingMessages ? (
-              <div className="chat-loading"><Spin /></div>
-            ) : messages.length === 0 ? (
-              <div className="chat-empty">
-                <CustomerServiceOutlined />
-                <h1>你好，我是安心保智能顾问</h1>
-                <p>告诉我你的年龄、职业、预算和关注的保障类型，我会协助你梳理保险方案。</p>
-              </div>
-            ) : (
-              messages.map((message, index) => (
-                <div className={`chat-message chat-message--${message.role}`} key={`${message.role}-${index}`}>
-                  <div>
-                    {message.content ? (
-                      <MessageContent
-                        message={message}
-                        onApplyProduct={onApplyProduct}
-                        planItemStatuses={planItemStatuses}
-                        onSourceClick={(source, answerContent) =>
-                          setSelectedSource({ source, answerContent })
-                        }
-                      />
-                    ) : '正在整理回复...'}
-                  </div>
+          <div className="chat-scroll-wrap">
+            <div className="chat-scroll" ref={chatScrollRef} onScroll={handleChatScroll}>
+              {loadingMessages ? (
+                <div className="chat-loading"><Spin /></div>
+              ) : messages.length === 0 ? (
+                <div className="chat-empty">
+                  <CustomerServiceOutlined />
+                  <h1>你好，我是安心保智能顾问</h1>
+                  <p>告诉我你的年龄、职业、预算和关注的保障类型，我会协助你梳理保险方案。</p>
                 </div>
-              ))
-            )}
-            {pendingInterrupt ? (
-              <PlanInterruptCard
-                interrupt={pendingInterrupt}
-                loading={sending}
-                onApprove={() => void submitDecision('approve')}
-                onReject={() => {
-                  setRejectReason('');
-                  setRejectReasonOpen(true);
-                }}
-                onApplyProduct={onApplyProduct}
-                planItemStatuses={planItemStatuses}
-              />
+              ) : (
+                messages.map((message, index) => (
+                  <div className={`chat-message chat-message--${message.role}`} key={`${message.role}-${index}`}>
+                    <div>
+                      {message.content ? (
+                        <MessageContent
+                          message={message}
+                          onApplyProduct={onApplyProduct}
+                          planItemStatuses={planItemStatuses}
+                          onSourceClick={(source, answerContent) =>
+                            setSelectedSource({ source, answerContent })
+                          }
+                        />
+                      ) : '正在整理回复...'}
+                    </div>
+                  </div>
+                ))
+              )}
+              {pendingInterrupt ? (
+                <PlanInterruptCard
+                  interrupt={pendingInterrupt}
+                  loading={sending}
+                  onApprove={() => void submitDecision('approve')}
+                  onReject={() => {
+                    setRejectReason('');
+                    setRejectReasonOpen(true);
+                  }}
+                  onApplyProduct={onApplyProduct}
+                  planItemStatuses={planItemStatuses}
+                />
+              ) : null}
+            </div>
+            {showScrollToBottom ? (
+              <Button
+                className="chat-jump-latest"
+                icon={<ArrowDownOutlined />}
+                onClick={scrollToLatest}
+              >
+                回到最新消息
+              </Button>
             ) : null}
-            <div ref={bottomRef} />
           </div>
           <div className="chat-composer">
             <Input.TextArea

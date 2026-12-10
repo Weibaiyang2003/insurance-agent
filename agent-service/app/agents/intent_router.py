@@ -42,7 +42,7 @@ class IntentRouter:
             "tags": ["nostream"]
         })
 
-    def route(
+    async def route(
         self,
         query: str, # 用户本轮的提问
         context: str    # 历史对话的上下文（上一轮的工作流名字、上一轮AI回复的消息）
@@ -56,7 +56,7 @@ class IntentRouter:
             return reply
         try:
             # 2.基于模型识别意图
-            result: RouteResult = self.route_model.invoke([
+            result: RouteResult = await self.route_model.invoke([
                 SystemMessage(content=SYSTEM_PROMPT),
                 HumanMessage(content=f"用户问题:{query}\n 历史上下文：{context}\n")
             ])

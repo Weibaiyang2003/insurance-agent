@@ -41,7 +41,7 @@ class ChitChatWorkflow:
         )
 
 
-    def chitchat(self, state: ChitchatState):
+    async def chitchat(self, state: ChitchatState):
 
         # 取出State中的闲聊次数
         count = state.get("chitchat_count", 0) + 1
@@ -57,7 +57,7 @@ class ChitChatWorkflow:
 
         logger.info(f"当前闲聊次：{count}")
         # 没超过闲聊最大轮次，可以正常对话
-        response = self.model.invoke([SystemMessage(SYSTEM_MESSAGE)] + state['messages'])
+        response = await self.model.ainvoke([SystemMessage(SYSTEM_MESSAGE)] + state['messages'])
 
         # 返回结果，更新Message、更新count
         return {
