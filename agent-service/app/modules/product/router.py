@@ -2,9 +2,11 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from decimal import Decimal
 from app.common.schemas import PageResult
-from app.infra.database import get_session, AsyncSessionFactory
+from app.infra.database import get_session
 from app.modules.product.schemas import ProductResponse
 from app.modules.product.service import ProductService
+from app.modules.premium.schemas import PricingSchemaResponse
+from app.modules.premium.service import PremiumService
 
 # 加上统一前缀
 router = APIRouter(prefix="/api/v1/products", tags=["产品相关接口"])
@@ -41,7 +43,7 @@ async def list_product(
 @router.get("/candidates", response_model=list[ProductResponse])
 async def list_candidates(
     categories: list[str] = Query(min_length=1),
-    premium_min: Decimal | None =Query(description="只推荐保费低于该值的产品"),
+    premium_min: Decimal | None =Query(default=None, description="只推荐保费低于该值的产品"),
     limit_per_category: int =Query(default=5,description="每个险种返回的数量"),
     service:ProductService = Depends(get_product_service)
 ) -> list[ProductResponse]:
@@ -51,3 +53,20 @@ async def list_candidates(
         premium_min=premium_min,
         limit_per_category=limit_per_category,
     )
+
+
+@router.get("/{product_id}/pricing-schema", response_model=PricingSchemaResponse)
+async def get_product_pricing_schema(
+    product_id: int,
+    scenario: str = Query(default="premium_by_coverage"),
+    session: AsyncSession = Depends(get_session),
+):
+    return await PremiumService(session).get_pricing_schema(product_id, scenario)
+
+
+@router.get("/{product_id}", response_model=ProductResponse)
+async def get_product(
+    product_id: int,
+    service: ProductService = Depends(get_product_service),
+):
+    return await service.get_product(product_id)

@@ -6,33 +6,11 @@ from langgraph.types import Command
 from .intent_router import router
 from langchain_core.messages import BaseMessage
 from .chitchat import init_chitchat_agent
+from .insurance_claim import init_claim_agent
 from .insurance_advisor import init_insurance_advisor
 from app.core.logging import get_logger
-from app.agents.tools import query_candidate_products, retrieve_insurance_clause
 
 logger = get_logger(__name__)
-
-def find_lastest_message(messages:list[BaseMessage])->list[dict]|str:
-    lastest_messages = []
-    cnt = 0
-    for message in reversed(messages[:-1]):
-        if isinstance(message,HumanMessage):
-            lastest_messages.append({
-                'role':'user',
-                'message':message.text
-            })
-            cnt+=1
-        if hasattr(message,'tool_calls') and message.tool_calls:
-            continue
-        if isinstance(message,AIMessage):
-            lastest_messages.append({
-                'role':'assistant',
-                'message':message.text
-            })
-            cnt+=1
-        if cnt>=2:
-            return lastest_messages[::-1]
-    return ""
 
 def extract_recent_message(
         messages:list[BaseMessage],
@@ -109,23 +87,11 @@ async def route_node(state:InsuranceAgentState):
     )
             
 
-# # 1.2 保险方案推荐的节点
-# def recommendation_node(state:InsuranceAgentState):
-#     return {'messages':[AIMessage("保险方案推荐功能尚未完成")]}
 
-# 1.3 理赔咨询节点
-def claim_node(state:InsuranceAgentState):
-    return {'messages':[AIMessage("理赔在线办理功能正在升级中....,请稍候再试")]}
-
-
-# # 1.4 闲聊节点
-# def chitchat_node(state:InsuranceAgentState):
-#     return {'messages':[AIMessage("哈哈哈哈，欢迎来到安心保智能商城，很高兴为您服务")]}
-
-# 1.5 人工节点
+# 人工节点
 def human_handoff_node(state:InsuranceAgentState):
     return {'messages':[AIMessage("人工服务忙碌中.......")]}
-# 1.6 fallback
+# fallback
 def fallback_node(state:InsuranceAgentState):
     return {'messages':[AIMessage("抱歉，我暂时没有完全理解您的需求。您可以告诉我您想要咨询的保险产品、保险条款、理赔流程，或直接说‘转人工’ 联系人工客服。")]}
 
@@ -138,7 +104,7 @@ async def init_insurance_agent(checkpointer):
     builder.add_node('router',route_node)
     builder.add_node('chitchat',init_chitchat_agent())
     builder.add_node('recommendation_plan',await init_insurance_advisor())
-    builder.add_node('claim',claim_node)
+    builder.add_node('claim',await init_claim_agent())
     builder.add_node('human_handoff',human_handoff_node)
     builder.add_node('fallback',fallback_node)
     # 添加边

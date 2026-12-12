@@ -45,11 +45,12 @@ def collect_additional_info(messages: list,user_message_id: str,sent_items: set,
         for field, id_field in (
             ("clause_sources", "source_id"),
             ("candidate_products", "id"),
-             ("plan_items", "id")
+            ("plan_items", "id"),
+            ("policies", "id"),
         ):
             fresh = []
 
-            for item in message.artifact.get(field,[]):
+            for item in message.artifact.get(field) or []:
                 if not isinstance(item,dict):
                     continue
                 item_id = item.get(id_field)
@@ -62,7 +63,7 @@ def collect_additional_info(messages: list,user_message_id: str,sent_items: set,
 
                 sent_items.add(key)
                 fresh.append(item)
-            # 条款和产品分别组成事件数据，匹配当前前端的解析方式。
+            # 各类卡片分别发送，匹配前端对 additional_info 的解析。
             if fresh:
                 packets.append({field: fresh})
 
@@ -187,15 +188,17 @@ class ChatService:
                 async for event in stream:
                     # 判断事件类型，可以是messages、interrupts等等
                     method = event.get('method')
-                    params = event.get('params',{}) 
+                    params = event.get("params") or {}
                     event_data = params.get("data")
                     if method == "values":
                         if isinstance(event_data,dict):
-                            packets = collect_additional_info(event_data.get("messages",[]),user_message_id,sent_items)
+                            packets = collect_additional_info(
+                                event_data.get("messages") or [], user_message_id, sent_items
+                            )
                             for packet in packets:
                                 yield ServerSentEvent(event='additional_info',data=packet)
                         # 中断信息在params.interrupts中，不在data中
-                        for pending in params.get('interrupts',[]):
+                        for pending in params.get("interrupts") or []:
                             interrupt_data = extract_pending_interrupt({'interrupts':[pending]})
                             if not interrupt_data:
                                 continue

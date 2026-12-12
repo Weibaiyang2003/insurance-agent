@@ -10,6 +10,11 @@ class ProductRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
+    async def get_by_id(self, product_id: int) -> Product | None:
+        return await self.session.scalar(
+            select(Product).where(Product.id == product_id, Product.status == "active")
+        )
+
 
     # 按类别查询
     async def query_by_category(

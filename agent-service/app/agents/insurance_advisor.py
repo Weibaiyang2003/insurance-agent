@@ -1,8 +1,5 @@
 from langchain.agents import create_agent
-from langchain.chat_models import init_chat_model
 from langgraph.graph.state import CompiledStateGraph
-from langchain_openai import ChatOpenAI
-from langchain_core.messages import AIMessageChunk
 from app.core.config import settings
 from app.core.logging import get_logger
 from app.agents.tools import (
@@ -11,6 +8,9 @@ from app.agents.tools import (
     get_current_insurance_plan,
     save_insurance_plan,
 )
+from .llm import EmptyNameSafeChatOpenAI
+from .pricing_tools import get_product_pricing_schema, calculate_premium_quote
+
 logger = get_logger(__name__)
 
 # SYSTEM_PROMPT = """
@@ -46,22 +46,12 @@ SYSTEM_PROMPT = """
 - 信息不足时先追问年龄/人群、险种和预算；方案产品必须来自 query_candidate_products。
 - 查看或修改已有方案先调 get_current_insurance_plan，调整时必须保留已投保项。
 - 信息齐备后直接调用 save_insurance_plan 发起人工确认，无需反复口头确认；仅该工具明确返回保存成功才告知已保存，并引导用户通过卡片继续投保。用户拒绝后按原因调整，避免原样重复提交。
+
+保费试算：具体保费先确认真实产品 ID，可以调 get_product_pricing_schema 查看必填项；缺参数先追问，无误后调 calculate_premium_quote。
+严禁心算或编造保费；未配置模板时仅说明产品参考保费区间。
+试算结果须注明为模拟参考，实际保费以保险公司试算和核保结果为准。
 """.strip()
 
-
-class EmptyNameSafeChatOpenAI(ChatOpenAI):
-        # 加入是这个是因为事件流输出v3协议与模型接口可能存在不兼容的问题，造成模型调用工具是工具名为空
-        async def _astream(self, *args, **kwargs):
-            async for chunk in super()._astream(*args, **kwargs):
-
-                if isinstance(chunk.message, AIMessageChunk):
-                    for call in chunk.message.tool_call_chunks:
-                        # 空字符串表示这一片没有提供新的工具名称。
-                        # 转为 None，避免覆盖前面收到的正确名称。
-                        if call.get("name") == "":
-                            call["name"] = None
-
-                yield chunk
 
 # agent在整个系统中，只初始化一次，
 async def init_insurance_advisor() -> CompiledStateGraph:
@@ -77,7 +67,8 @@ async def init_insurance_advisor() -> CompiledStateGraph:
     # 2.创建Agent，绑定model、tools、Checkpointer
     agent = create_agent(
         model=model,
-        tools=[query_candidate_products, retrieve_insurance_clause,get_current_insurance_plan,save_insurance_plan],
+        tools=[query_candidate_products, retrieve_insurance_clause,get_current_insurance_plan,save_insurance_plan,
+               get_product_pricing_schema, calculate_premium_quote],
         # 与父图共享记忆
         checkpointer=True,
         # 系统的提示词----每个会话都会默认加上这段提示词

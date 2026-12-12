@@ -16,13 +16,14 @@ SYSTEM_PROMPT = """
 
 intent只能从以下选项中选择：
 - recommendation_plan：保险产品咨询、产品条款、保险推荐、方案管理和投保咨询
-- claim：报案、理赔责任、理赔材料、理赔流程和理赔进度
+- claim：我的保单查询、报案、理赔责任、理赔材料、理赔流程、理赔指引和理赔进度
 - human_handoff：投诉、高风险问题或用户明确要求人工服务
 - chitchat：与保险业务无关的普通聊天
 - fallback：无法判断用户意图
 
 分类规则：
 - intent 必须与 reason 一致
+- 查询本人已有保单归入 claim，查询投保前的产品或方案归入 recommendation_plan
 - 只有结合上下文仍无法理解用户表达、无法归入其它类别时才选择 fallback
 """.strip()
 
@@ -56,7 +57,7 @@ class IntentRouter:
             return reply
         try:
             # 2.基于模型识别意图
-            result: RouteResult = await self.route_model.invoke([
+            result: RouteResult = await self.route_model.ainvoke([
                 SystemMessage(content=SYSTEM_PROMPT),
                 HumanMessage(content=f"用户问题:{query}\n 历史上下文：{context}\n")
             ])

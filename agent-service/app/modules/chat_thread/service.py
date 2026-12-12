@@ -122,6 +122,7 @@ class ChatThreadService:
                     ("clause_sources", "source_id"),
                     ("candidate_products", "id"),
                     ("plan_items", "id"),
+                    ("policies", "id"),
                 ):
                     for item in message.artifact.get(field) or []:
                         if not isinstance(item, dict):
@@ -137,7 +138,7 @@ class ChatThreadService:
                             continue
 
                         seen.add(key)
-                        # 首次收集到某类数据时，才创建对应列表。 因此没有保存方案时，响应中不会出现 plan_items
+                        # 有方案项或保单时才创建对应列表，避免给普通聊天附上空卡片。
                         additional_info.setdefault(field, []).append(item)
 
             # 回答可以复用之前检索过的条款；只补回实际引用且尚未添加的来源。
