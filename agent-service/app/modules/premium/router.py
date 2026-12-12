@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Header
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.infra.database import get_session
+from app.modules.auth.security import get_optional_user_id
 from .schemas import PremiumCalculateRequest, PremiumCalculateResponse
 from .service import PremiumService
 
@@ -19,7 +20,7 @@ def get_premium_service(session: AsyncSession = Depends(get_session)) -> Premium
 async def calculate_premium(
     request: PremiumCalculateRequest,
     # 允许匿名
-    user_id: Annotated[int | None, Header(alias="x-user-id")] = None,
+    user_id: int|None = Depends(get_optional_user_id),
     service: PremiumService = Depends(get_premium_service),
 ):
     """按产品生效模板执行教学保费试算，可不登录访问。"""

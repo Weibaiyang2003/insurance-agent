@@ -1,4 +1,6 @@
 import type {
+  AuthResponse,
+  AuthSession,
   ChatHistory,
   ChatThread,
   InsuranceCategory,
@@ -29,29 +31,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   });
   if (!response.ok) {
     const error = await response.json().catch(() => null);
-    throw new ApiError(error?.message ?? '请求失败，请稍后重试', response.status);
-  }
-  return response.json() as Promise<T>;
-}
-
-async function authorizedBusinessRequest<T>(
-  path: string,
-  userId: number,
-  init?: RequestInit,
-): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-user-id': String(userId),
-      ...init?.headers,
-    },
-  });
-  if (!response.ok) {
-    const error = await response.json().catch(() => null);
-    throw new ApiError(error?.detail ?? error?.message ?? '请求失败，请稍后重试', response.status);
-
+    const detail = typeof error?.detail === 'string' ? error.detail : undefined;
+    throw new ApiError(error?.message ?? detail ?? '请求失败，请稍后重试', response.status);
   }
   if (response.status === 204) {
     return undefined as T;
@@ -59,27 +40,42 @@ async function authorizedBusinessRequest<T>(
   return response.json() as Promise<T>;
 }
 
-async function agentRequest<T>(
+function authorizedRequest<T>(
   path: string,
-  userId: number,
+  accessToken: string,
   init?: RequestInit,
 ): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
+  return request<T>(path, {
     ...init,
     headers: {
-      'Content-Type': 'application/json',
-      'x-user-id': String(userId),
       ...init?.headers,
+      Authorization: `Bearer ${accessToken}`,
     },
   });
-  if (!response.ok) {
-    const error = await response.json().catch(() => null);
-    throw new ApiError(error?.detail ?? error?.message ?? '请求失败，请稍后重试', response.status);
-  }
-  if (response.status === 204) {
-    return undefined as T;
-  }
-  return response.json() as Promise<T>;
+}
+
+function toAuthSession({ access_token, user: { display_name, ...user } }: AuthResponse): AuthSession {
+  return { accessToken: access_token, user: { ...user, displayName: display_name } };
+}
+
+export async function login(account: string, password: string): Promise<AuthSession> {
+  const response = await request<AuthResponse>('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ account, password }),
+  });
+  return toAuthSession(response);
+}
+
+export async function register(username: string, email: string, password: string): Promise<AuthSession> {
+  const response = await request<AuthResponse>('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({ username, email, password }),
+  });
+  return toAuthSession(response);
+}
+
+export async function logout(): Promise<void> {
+  await request<{ ok: boolean }>('/auth/logout', { method: 'POST' });
 }
 
 export function listProducts(
@@ -95,58 +91,58 @@ export function listProducts(
 }
 
 export function markPlanItemInsured(
-  userId: number,
+  accessToken: string,
   planId: string,
   itemId: string,
 ): Promise<unknown> {
-  return authorizedBusinessRequest<unknown>(
+  return authorizedRequest<unknown>(
     `/insurance-plans/${encodeURIComponent(planId)}/items/${encodeURIComponent(itemId)}/insured`,
-    userId,
+    accessToken,
     { method: 'PATCH' },
   );
 }
 
-export function getInsurancePlan(userId: number, planId: string): Promise<unknown> {
-  return authorizedBusinessRequest<unknown>(
+export function getInsurancePlan(accessToken: string, planId: string): Promise<unknown> {
+  return authorizedRequest<unknown>(
     `/insurance-plans/${encodeURIComponent(planId)}`,
-    userId,
+    accessToken,
   );
 }
 
-export function listChatThreads(userId: number): Promise<ChatThread[]> {
-  return agentRequest<ChatThread[]>('/chat-threads', userId);
+export function listChatThreads(accessToken: string): Promise<ChatThread[]> {
+  return authorizedRequest<ChatThread[]>('/chat-threads', accessToken);
 }
 
-export function createChatThread(userId: number, title = '保险咨询'): Promise<ChatThread> {
-  return agentRequest<ChatThread>('/chat-threads', userId, {
+export function createChatThread(accessToken: string, title = '保险咨询'): Promise<ChatThread> {
+  return authorizedRequest<ChatThread>('/chat-threads', accessToken, {
     method: 'POST',
     body: JSON.stringify({ title }),
   });
 }
 
-export function getChatHistory(userId: number, threadId: string): Promise<ChatHistory> {
-  return agentRequest<ChatHistory>(`/chat-threads/${threadId}/messages`, userId);
+export function getChatHistory(accessToken: string, threadId: string): Promise<ChatHistory> {
+  return authorizedRequest<ChatHistory>(`/chat-threads/${threadId}/messages`, accessToken);
 }
 
 export function renameChatThread(
-  userId: number,
+  accessToken: string,
   threadId: string,
   title: string,
 ): Promise<ChatThread> {
-  return agentRequest<ChatThread>(`/chat-threads/${threadId}`, userId, {
+  return authorizedRequest<ChatThread>(`/chat-threads/${threadId}`, accessToken, {
     method: 'PATCH',
     body: JSON.stringify({ title }),
   });
 }
 
-export async function deleteChatThread(userId: number, threadId: string): Promise<void> {
-  await agentRequest<void>(`/chat-threads/${threadId}`, userId, {
+export async function deleteChatThread(accessToken: string, threadId: string): Promise<void> {
+  await authorizedRequest<void>(`/chat-threads/${threadId}`, accessToken, {
     method: 'DELETE',
   });
 }
 
 export async function streamChat(
-  userId: number,
+  accessToken: string,
   threadId: string,
   input: { message?: string; decision?: Record<string, unknown> },
   handlers: {
@@ -159,7 +155,7 @@ export async function streamChat(
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-user-id': String(userId),
+      Authorization: `Bearer ${accessToken}`,
     },
     body: JSON.stringify({ thread_id: threadId, ...input }),
   });

@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.agents.pricing_tools import calculate_premium_quote, get_product_pricing_schema
 from app.infra.database import engine, get_session
+from app.modules.auth.security import create_access_token
 from app.modules.premium.models import PremiumQuote
 from app.modules.premium.service import MOCK_WARNINGS
 
@@ -98,10 +99,11 @@ class ProductAndPremiumPostgresAcceptance(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(missing["code"], "PRICING_SCHEMA_NOT_FOUND")
 
     async def test_amounts_and_quote_snapshots(self):
+        headers = {"Authorization": f"Bearer {create_access_token(1, 'demo')}"}
         for product_id, amount in ((2, "770.00"), (6, "936.00"), (10, "1310.40")):
             with self.subTest(product_id=product_id):
                 body = quote_request(product_id)
-                result = await self.call("POST", CALCULATE, json=body, headers={"x-user-id": "1"})
+                result = await self.call("POST", CALCULATE, json=body, headers=headers)
                 self.assertEqual(result["annual_premium"], amount)
                 self.assertEqual(result["breakdown"][0]["premium"], amount)
                 self.assertEqual(result["warnings"], MOCK_WARNINGS)

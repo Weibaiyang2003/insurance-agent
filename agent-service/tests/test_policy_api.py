@@ -11,13 +11,14 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.infra.database import engine, get_session
+from app.modules.auth.security import create_access_token
 
 
 POLICY_API = "/api/v1/policies"
 PLAN_API = "/api/v1/insurance-plans"
 ACTIVE_DEMO = "POL-DEMO-2026-0001"
 EXPIRED_DEMO = "POL-DEMO-2024-0002"
-OTHER_USER = {"x-user-id": "999999999"}
+OTHER_USER = {"Authorization": f"Bearer {create_access_token(999999999, 'other')}"}
 
 
 @unittest.skipUnless(os.environ.get("RUN_POSTGRES_TESTS") == "1", "Set RUN_POSTGRES_TESTS=1")
@@ -53,7 +54,7 @@ class PolicyPostgresAcceptance(unittest.IsolatedAsyncioTestCase):
             # 走主应用的路由和异常处理，跳过会初始化其他服务的 lifespan。
             transport=httpx.ASGITransport(app=app),
             base_url="http://test",
-            headers={"x-user-id": "1"},
+            headers={"Authorization": f"Bearer {create_access_token(1, 'demo')}"},
         )
         self.addAsyncCleanup(self.client.aclose)
 

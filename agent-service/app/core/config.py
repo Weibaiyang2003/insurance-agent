@@ -101,6 +101,17 @@ class RAGSettings(EnvSettings):
     @property
     def milvus_url(self) -> str:
         return f"http://{self.milvus_host}:{self.milvus_port}"
+    
+
+class AuthSettings(EnvSettings):
+    """登录和JWT配置"""
+    jwt_secret:SecretStr=Field(alias='JWT_SECRET')
+    jwt_algorithm:str = Field(alias="JWT_ALGORITHM",default='HS256')
+
+    access_token_expire_minutes:int = Field(alias="JWT_ACCESS_EXPIRE_MINUTES",default=60*24)
+    refresh_token_expire_days:int = Field(alias="JWT_REFRESH_EXPIRE_DAYS",default=7)
+
+    cookie_secure:bool = Field(alias="AUTH_COOKIE_SECURE",default=False)
 
 class Settings(BaseSettings):
     app: AppSettings = Field(default_factory=AppSettings)
@@ -108,6 +119,7 @@ class Settings(BaseSettings):
     llm: LLMSettings = Field(default_factory=LLMSettings)
     logging: LoggingSettings = Field(default_factory=LoggingSettings)
     rag: RAGSettings = Field(default_factory=RAGSettings)
+    auth: AuthSettings = Field(default_factory=AuthSettings)
 
 # 项目启动直接初始化
 settings = Settings()

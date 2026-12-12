@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, Request
 from sqlalchemy.ext.asyncio import AsyncSession
-
+from app.modules.auth.security import get_current_user_id
 from app.infra.database import get_session
 from .schemas import *
 from .service import ChatThreadService
@@ -21,8 +21,8 @@ def get_service(
 @router.post("", response_model=ChatThreadResponse)
 async def create_chat_thread(
     request: ChatThreadCreate,
-    user_id: Annotated[int, Header(alias="x-user-id")],
-    # user_id:int=Header(alias="x-user-id")----通过请求头来获取用户id
+    user_id: int = Depends(get_current_user_id),
+    # 鉴权依赖从 Bearer Token 读取当前用户 ID。
     service: ChatThreadService = Depends(get_service),
 ):
     """创建会话"""
@@ -32,7 +32,7 @@ async def create_chat_thread(
 
 @router.get("", response_model=list[ChatThreadResponse])
 async def list_by_user(
-    user_id: Annotated[int, Header(alias="x-user-id")],
+    user_id: int = Depends(get_current_user_id),
     service: ChatThreadService = Depends(get_service),
 ):
     """查询会话列表"""
@@ -43,7 +43,7 @@ async def list_by_user(
 @router.delete("/{thread_id}", status_code=204)
 async def remove(
     thread_id: str,
-    user_id: Annotated[int, Header(alias="x-user-id")],
+    user_id: int = Depends(get_current_user_id),
     service: ChatThreadService = Depends(get_service),
 ):
     """删除会话"""
@@ -55,7 +55,7 @@ async def remove(
 async def rename(
     thread_id: str,
     request: ChatThreadCreate,
-    user_id: Annotated[int, Header(alias="x-user-id")],
+    user_id: int = Depends(get_current_user_id),
     service: ChatThreadService = Depends(get_service),
 ):
     """重命名会话"""
@@ -65,7 +65,7 @@ async def rename(
 @router.get("/{thread_id}/messages", response_model=ChatHistoryResponse)
 async def get_chat_history(
     thread_id: str,
-    user_id: Annotated[int, Header(alias="x-user-id")],
+    user_id: int = Depends(get_current_user_id),
     service: ChatThreadService = Depends(get_service),
 ):
     """查询当前用户的指定会话"""

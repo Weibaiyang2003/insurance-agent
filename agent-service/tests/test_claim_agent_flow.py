@@ -18,6 +18,7 @@ from app.agents.claim_tools import get_claim_guide, list_my_claims, list_my_poli
 from app.agents.llm import EmptyNameSafeChatOpenAI
 from app.agents.schemas import RouteResult
 from app.infra.database import engine, get_session
+from app.modules.auth.security import create_access_token
 
 
 MEDICAL_POLICY = "10000000-0000-0000-0000-000000000001"
@@ -219,7 +220,7 @@ class ClaimAgentPostgresFlow(unittest.IsolatedAsyncioTestCase):
         self.enterContext(patch.object(app.state, "agent", agent, create=True))
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://test",
-            headers={"x-user-id": "1"},
+            headers={"Authorization": f"Bearer {create_access_token(1, 'demo')}"},
         ) as client:
             thread = await client.post("/api/v1/chat-threads", json={"title": "理赔流式验收"})
             self.assertEqual(thread.status_code, 200, thread.text)

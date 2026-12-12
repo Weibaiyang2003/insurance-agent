@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { AdvisorPage } from './AdvisorPage';
 import { ApplicationPage } from './ApplicationPage';
+import { logout as logoutRequest } from './api';
 import { clearSession, readSession, saveSession } from './auth';
 import { HomePage } from './HomePage';
 import type { AuthSession } from './types';
@@ -35,17 +36,21 @@ export default function App() {
     setSession(nextSession);
   }
 
-  function logout() {
-    clearSession();
-    setSession(null);
-    if (path === '/advisor' || path === '/apply') navigate('/');
+  async function logout() {
+    try {
+      await logoutRequest();
+    } finally {
+      clearSession();
+      setSession(null);
+      if (path === '/advisor' || path === '/apply') navigate('/');
+    }
   }
 
-  function sessionExpired() {
+  const sessionExpired = useCallback(() => {
     clearSession();
     setSession(null);
     navigate('/');
-  }
+  }, []);
 
   if (path === '/advisor' && session) {
     return (

@@ -23,7 +23,14 @@ export interface UserSummary {
 }
 
 export interface AuthSession {
+  accessToken: string;
   user: UserSummary;
+}
+
+export interface AuthResponse {
+  access_token: string;
+  token_type: 'Bearer';
+  user: Omit<UserSummary, 'displayName'> & { display_name: string | null };
 }
 
 export interface ChatThread {

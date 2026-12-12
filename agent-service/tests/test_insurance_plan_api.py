@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.core.exceptions import ApplicationError
 from app.infra.database import engine, get_session
+from app.modules.auth.security import create_access_token
 from app.modules.insurance_plan.router import router
 from app.modules.insurance_plan.schemas import InsurancePlanSaveRequest
 
@@ -135,7 +136,8 @@ class InsurancePlanPostgresAcceptance(unittest.IsolatedAsyncioTestCase):
                     ))
                     async with httpx.AsyncClient(
                         transport=httpx.ASGITransport(app=app),
-                        base_url="http://test", headers={"x-user-id": "1"},
+                        base_url="http://test",
+                        headers={"Authorization": f"Bearer {create_access_token(1, 'demo')}"},
                     ) as client:
                         api = "/api/v1/insurance-plans"
 
@@ -189,7 +191,7 @@ class InsurancePlanPostgresAcceptance(unittest.IsolatedAsyncioTestCase):
                         full_plan(saved)
                         self.assertEqual(saved, plan)
                         await call("GET", f"/{plan['id']}", 404, "INSURANCE_PLAN_NOT_FOUND",
-                                   headers={"x-user-id": "999999999"})
+                                   headers={"Authorization": f"Bearer {create_access_token(999999999, 'other')}"})
 
                         invalid = copy.deepcopy(payload)
                         invalid["items"][0]["category"] = (
@@ -219,7 +221,7 @@ class InsurancePlanPostgresAcceptance(unittest.IsolatedAsyncioTestCase):
                         item1_id = ids[products[0]["id"]]
                         insured_path = f"/{plan['id']}/items/{item1_id}/insured"
                         await call("PATCH", insured_path, 404, "INSURANCE_PLAN_NOT_FOUND",
-                                   headers={"x-user-id": "999999999"})
+                                   headers={"Authorization": f"Bearer {create_access_token(999999999, 'other')}"})
                         partial = await call("PATCH", insured_path)
                         full_plan(partial)
                         self.assertEqual(partial["status"], "applying")

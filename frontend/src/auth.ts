@@ -1,20 +1,12 @@
 import type { AuthSession } from './types';
 
-const STORAGE_KEY = 'insurance-mall-auth-v2';
-
-export const DEFAULT_SESSION: AuthSession = {
-  user: {
-    id: 1,
-    username: 'heima',
-    email: 'heima@example.com',
-    displayName: '黑马-虎哥',
-  },
-};
+const STORAGE_KEY = 'insurance-mall-auth-v3';
 
 export function readSession(): AuthSession | null {
   try {
     const value = window.localStorage.getItem(STORAGE_KEY);
-    return value ? (JSON.parse(value) as AuthSession) : null;
+    const session = value ? (JSON.parse(value) as AuthSession) : null;
+    return session?.accessToken ? session : null;
   } catch {
     window.localStorage.removeItem(STORAGE_KEY);
     return null;

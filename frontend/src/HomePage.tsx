@@ -3,7 +3,7 @@ import {
   LoginOutlined,
   SafetyCertificateOutlined,
 } from '@ant-design/icons';
-import { Alert, Button, Empty, Modal, Segmented, Skeleton } from 'antd';
+import { Alert, Button, Empty, message, Modal, Segmented, Skeleton } from 'antd';
 import { useEffect, useState } from 'react';
 
 import { listProducts } from './api';
@@ -26,7 +26,7 @@ interface HomePageProps {
   session: AuthSession | null;
   initialAuthOpen?: boolean;
   onAuthenticated: (session: AuthSession) => void;
-  onLogout: () => void;
+  onLogout: () => Promise<void>;
   onConsult: () => void;
 }
 
@@ -45,6 +45,8 @@ export function HomePage({
   const [consultAfterLogin, setConsultAfterLogin] = useState(initialAuthOpen);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [messageApi, messageHolder] = message.useMessage();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -68,7 +70,7 @@ export function HomePage({
   }
 
   function consult() {
-    if (session) {
+    if (session?.accessToken) {
       onConsult();
       return;
     }
@@ -82,8 +84,20 @@ export function HomePage({
     setConsultAfterLogin(false);
   }
 
+  async function logout() {
+    setLoggingOut(true);
+    try {
+      await onLogout();
+    } catch {
+      void messageApi.warning('已退出本机，暂时无法确认服务端退出');
+    } finally {
+      setLoggingOut(false);
+    }
+  }
+
   return (
     <div className="page-shell">
+      {messageHolder}
       <header className="site-header">
         <div className="site-header__inner">
           <a className="brand" href="/" aria-label="安心保首页">
@@ -98,7 +112,7 @@ export function HomePage({
             {session ? (
               <>
                 <span className="user-name">{session.user.displayName || session.user.username}</span>
-                <Button type="text" onClick={onLogout}>退出</Button>
+                <Button type="text" loading={loggingOut} onClick={() => void logout()}>退出</Button>
               </>
             ) : (
               <>

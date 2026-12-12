@@ -15,6 +15,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.infra.database import engine, get_session
+from app.modules.auth.security import create_access_token
 
 
 CLAIMS = "/api/v1/claims"
@@ -24,8 +25,8 @@ MEDICAL_POLICY = "10000000-0000-0000-0000-000000000001"
 ACCIDENT_POLICY = "10000000-0000-0000-0000-000000000002"
 MEDICAL_CLAIM = "CLM-DEMO-2026-0001"
 ACCIDENT_CLAIM = "CLM-DEMO-2025-0002"
-OWNER = {"x-user-id": "1"}
-OTHER_USER = {"x-user-id": "999999999"}
+OWNER = {"Authorization": f"Bearer {create_access_token(1, 'demo')}"}
+OTHER_USER = {"Authorization": f"Bearer {create_access_token(999999999, 'other')}"}
 
 
 class ClaimApplicationFormTests(unittest.IsolatedAsyncioTestCase):
@@ -158,7 +159,8 @@ class ClaimPostgresAcceptance(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.call("GET", CLAIMS, headers=OTHER_USER), {"items": []})
         await self.call("GET", CLAIMS, 422, params={"status": "unknown"})
         await self.call("GET", CLAIMS, 422, params={"policy_id": "invalid"})
-        await self.call("GET", CLAIMS, 422, headers={})
+        unauthenticated = await self.call("GET", CLAIMS, 401, headers={})
+        self.assertEqual(unauthenticated["code"], "UNAUTHORIZED")
 
     async def test_claim_detail_and_ownership(self):
         claim, = await self.list_claims(status="reviewing")
@@ -171,7 +173,8 @@ class ClaimPostgresAcceptance(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.call("GET", f"{CLAIMS}/{uuid4()}", 404), not_found)
         self.assertEqual(await self.call("GET", path, 404, headers=OTHER_USER), not_found)
         await self.call("GET", f"{CLAIMS}/not-a-uuid", 422)
-        await self.call("GET", path, 422, headers={})
+        unauthenticated = await self.call("GET", path, 401, headers={})
+        self.assertEqual(unauthenticated["code"], "UNAUTHORIZED")
 
     async def test_claim_without_policy_is_retained(self):
         claim_id = uuid4()
@@ -222,7 +225,8 @@ class ClaimPostgresAcceptance(unittest.IsolatedAsyncioTestCase):
             await self.call("GET", f"{GUIDES}/{MEDICAL_POLICY}", 404, headers=OTHER_USER),
             not_found,
         )
-        await self.call("GET", f"{GUIDES}/{MEDICAL_POLICY}", 422, headers={})
+        unauthenticated = await self.call("GET", f"{GUIDES}/{MEDICAL_POLICY}", 401, headers={})
+        self.assertEqual(unauthenticated["code"], "UNAUTHORIZED")
 
     async def test_guide_is_available_for_policy_generated_by_plan_purchase(self):
         # 让 PUT 生成测试方案，原有方案的临时状态变更一并回滚。

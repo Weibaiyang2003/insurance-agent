@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Header
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.infra.database import get_session
+from app.modules.auth.security import get_current_user_id
 
 from .schemas import InsurancePlanListResponse, InsurancePlanResponse, InsurancePlanSaveRequest
 from .service import InsurancePlanService
@@ -21,7 +22,7 @@ def get_service(session: AsyncSession = Depends(get_session)) -> InsurancePlanSe
 
 @router.get("", response_model=InsurancePlanListResponse)
 async def list_plans(
-    user_id: Annotated[int, Header(alias="x-user-id")],
+    user_id: int = Depends(get_current_user_id),
     service: InsurancePlanService = Depends(get_service),
 ):
     """查询当前用户保存的全部保险方案。"""
@@ -30,7 +31,7 @@ async def list_plans(
 
 @router.get("/current", response_model=InsurancePlanResponse)
 async def get_current_plan(
-    user_id: Annotated[int, Header(alias="x-user-id")],
+    user_id: int = Depends(get_current_user_id),
     service: InsurancePlanService = Depends(get_service),
 ):
     """查询最近一份尚未全部投保的方案，没有当前方案时返回 404。"""
@@ -40,7 +41,7 @@ async def get_current_plan(
 @router.put("/current", response_model=InsurancePlanResponse)
 async def save_current_plan(
     request: InsurancePlanSaveRequest,
-    user_id: Annotated[int, Header(alias="x-user-id")],
+    user_id: int = Depends(get_current_user_id),
     service: InsurancePlanService = Depends(get_service),
 ):
     """创建或更新当前用户的保险方案及方案项。"""
@@ -50,7 +51,7 @@ async def save_current_plan(
 @router.get("/{plan_id}", response_model=InsurancePlanResponse)
 async def get_plan(
     plan_id: UUID,
-    user_id: Annotated[int, Header(alias="x-user-id")],
+    user_id: int = Depends(get_current_user_id),
     service: InsurancePlanService = Depends(get_service),
 ):
     """查询当前用户指定的保险方案详情。"""
@@ -61,7 +62,7 @@ async def get_plan(
 async def mark_item_insured(
     plan_id: UUID,
     item_id: UUID,
-    user_id: Annotated[int, Header(alias="x-user-id")],
+    user_id: int = Depends(get_current_user_id),
     service: InsurancePlanService = Depends(get_service),
 ):
     """标记方案项已投保，幂等生成教学保单，并返回完整方案。"""
