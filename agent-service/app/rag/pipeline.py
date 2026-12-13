@@ -17,7 +17,7 @@ from app.rag.models import ParentChunk
 from app.rag.repository import ParentChunkRepository
 from app.core.logging import get_logger
 logger = get_logger(__name__)
-# 防止本机走代理，mineru连接失败
+# 防止走代理，mineru连接失败
 bypass = (
             "mineru.net,.mineru.net,.openxlab.org.cn,"
             "mineru.oss-cn-shanghai.aliyuncs.com"
@@ -43,7 +43,13 @@ class RAGPipeline:
         self._vector_store = vector_store
 
         # 1.初始化文档解析工具
-        self._mineru = MinerU(settings.rag.mineru_token)
+        #  离线入库时才进行配置 MinerU 密钥。
+        token = settings.rag.mineru_token
+        self._mineru_token = token.get_secret_value() if token  else ""
+        if not self._mineru_token.strip():
+            raise RuntimeError("MINERU_TOKEN 未配置，无法初始化 RAGPipeline")
+
+        self._mineru = MinerU(self._mineru_token)
 
         self._model = init_chat_model(
             settings.llm.chat_model,
@@ -93,7 +99,7 @@ class RAGPipeline:
         file_path = Path(APP_ROOT / "data" / "raw" / "kb" / clause_name)
         try:
             # 2.创建客户端---解析文档
-            with MinerU(settings.rag.mineru_token) as client:
+            with MinerU(self._mineru_token) as client:
                 # 2.1.解析文件
                 result = client.extract(str(file_path),model="pipeline")
         except httpx.ConnectError as e:

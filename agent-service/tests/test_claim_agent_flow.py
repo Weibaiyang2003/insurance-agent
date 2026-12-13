@@ -166,7 +166,6 @@ class ClaimAgentPostgresFlow(unittest.IsolatedAsyncioTestCase):
     async def test_policy_cards_and_clause_sources_stream_and_restore(self):
         from app.agents import orchestrator
         from app.main import app
-        from app.rag import retriever
 
         clause = SimpleNamespace(
             id=UUID("5845469a-0000-0000-0000-000000000001"),
@@ -208,8 +207,9 @@ class ClaimAgentPostgresFlow(unittest.IsolatedAsyncioTestCase):
                 RouteResult(intent="chitchat", reason="普通聊天"),
             ],
         ))
-        retrieval = self.enterContext(patch.object(
-            retriever, "retrieve", new_callable=AsyncMock, return_value=[clause]
+        retrieval = AsyncMock(return_value=[clause])
+        self.enterContext(patch(
+            "app.rag.get_retriever", return_value=SimpleNamespace(retrieve=retrieval)
         ))
 
         async def test_session():

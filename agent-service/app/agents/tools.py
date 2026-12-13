@@ -92,10 +92,10 @@ async def retrieve_insurance_clause(
     """
 
     # 1.导入Retriever---检索器
-    from app.rag import retriever
+    from app.rag import get_retriever
 
     # 2.检索
-    chunks: list[ParentChunk] = await retriever.retrieve(query, product_id, k)
+    chunks: list[ParentChunk] = await get_retriever().retrieve(query, product_id, k)
 
     sources = [
         {

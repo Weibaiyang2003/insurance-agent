@@ -10,36 +10,38 @@ from app.core.logging import get_logger
 logger = get_logger(__name__)
 
 # 精排模型reranker
-async def rerank_documents(
-        query:str,
-        documents:list[Document],
-        k:int=5
-)->list[Document]:
+async def rerank_documents(query:str,documents:list[Document],k:int=5,client:httpx.AsyncClient|None =None)->list[Document]:
     if  not documents:
         return []
+    # 1. 准备精排请求，保留原召回顺序作为兜底。
     top_n = min(k,len(documents))
     fallback = documents[:top_n]  # 从原来的RRF顺序中截取前top-k条
+
+    url = f"{settings.rag.reranker_base_url.rstrip('/')}/rerank"
+    header = {"Authorization":f"Bearer {settings.rag.reranker_api_key.get_secret_value()}"}
+    body = {
+            "model":settings.rag.reranker_model,
+            "query":query,
+            "documents":[doc.page_content for doc in documents],
+            "top_n":top_n,
+            "return_documents":False
+            }                 
+
     try:
-        async with httpx.AsyncClient(timeout=30) as client:
-            response = await client.post(
-                f"{settings.rag.reranker_base_url.rstrip('/')}/rerank",
-                headers={
-                    "Authorization":(
-                        f"Bearer {settings.rag.reranker_api_key.get_secret_value()}"
-                    )
-                },
-                json={
-                    "model":settings.rag.reranker_model,
-                    "query":query,
-                    "documents":[doc.page_content for doc in documents],
-                    "top_n":top_n,
-                    "return_documents":False
-                },
-            )
-            response.raise_for_status()
-            results = response.json().get("results")
-            if not results:
-                return fallback
+        # 2. 在线检索复用客户端，独立脚本使用临时客户端。
+        if not client:
+            async with httpx.AsyncClient(timeout=30) as temporary_client:
+                response = await temporary_client.post(url, headers=header, json=body)
+        
+        else:
+            response = await client.post(url, headers=header, json=body)
+
+        response.raise_for_status()
+        results = response.json().get("results")
+        if not results:
+            return fallback
+        
+        # 3. 按精排索引取回原始 Document，保留 parent_id 等信息。
         ranked = []
         for result in results[:top_n]:
             index = result["index"]
@@ -61,8 +63,9 @@ async def rerank_documents(
     
 class ParentChunkRetriever:
 
-    def __init__(self, vector_store: Milvus):
+    def __init__(self, vector_store: Milvus,http_client: httpx.AsyncClient | None = None,):
         self._vector_store = vector_store
+        self._http_client = http_client
 
 
     # 1. 双路召回，RRF 融合后保留 candidate_k 条。
@@ -103,7 +106,7 @@ class ParentChunkRetriever:
             return []
         
         # 3. 调用精排模型，选出前 k 个子块。
-        child_chunks = await rerank_documents(query, valid_candidates, final_k)
+        child_chunks = await rerank_documents(query, valid_candidates, final_k,client=self._http_client)
         # 4. 从子块中拿到parent_id，并且去重
         parent_ids = list(
             dict.fromkeys(  # 用字典的键将列表去重，最后再转化为列表 

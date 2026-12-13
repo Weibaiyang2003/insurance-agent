@@ -20,22 +20,27 @@ async def lifespan(app: FastAPI):
     logger.info(f"【{settings.app.name}】应用启动中...")
     from app.infra.database import check_database, close_database
     from app.infra.checkpointer import init_checkpointer, close_checkpointer 
-    # 导包自动执行该模块下的__init__.py初始化函数
-    from app.rag import close_rag
+    # 导入RAG生命周期函数
+    from app.rag import init_rag,close_rag
 
     try:
         # 1.初始化数据库连接池
         await check_database()
         # 2.初始化Checkpointer
         checkpointer = await init_checkpointer()
-        # 3.初始化Agent,并将其保存在FastAPI的全局State中，一切进入FastAPI的请求都共享这个State
+         # 3. 预热在线检索。Milvus 暂不可用时，核心服务继续启动。
+        try:
+            init_rag()
+        except Exception:
+            logger.exception("RAG检索组件预热失败，将在首次条款检索时重试")
+        # 4.初始化Agent,并将其保存在FastAPI的全局State中，一切进入FastAPI的请求都共享这个State
         # 全局的状态管理
         app.state.agent = await init_insurance_agent(checkpointer)
         yield
     finally:
         logger.info("应用关闭中... ")
         # 4.关闭rag
-        close_rag()
+        await close_rag()
         # 5.关闭数据库连接池
         await close_database()
         # 6.关闭Checkpointer连接池
