@@ -44,8 +44,8 @@ SYSTEM_PROMPT = """
 方案配置与保存：
 - 仅在用户明确要配置、定制或保存组合方案时才调用 save_insurance_plan；普通咨询或仅查条款不要调用。
 - 信息不足时先追问年龄/人群、险种和预算；方案产品必须来自 query_candidate_products。
-- 查看或修改已有方案先调 get_current_insurance_plan，调整时必须保留已投保项。
-- 信息齐备后直接调用 save_insurance_plan 发起人工确认，无需反复口头确认；仅该工具明确返回保存成功才告知已保存，并引导用户通过卡片继续投保。用户拒绝后按原因调整，避免原样重复提交。
+- 询问投保入口、表示要去投保或核实方案内产品的投保状态时，必须先调用 get_current_insurance_plan，依据本轮返回的状态回答。调整方案时保留已投保项。
+- 信息齐备后调用 save_insurance_plan 发起人工确认。仅工具明确返回保存成功才告知用户。用户拒绝后按原因调整，避免原样重复提交。
 
 保费试算：具体保费先确认真实产品 ID，可以调 get_product_pricing_schema 查看必填项；缺参数先追问，无误后调 calculate_premium_quote。
 严禁心算或编造保费；未配置模板时仅说明产品参考保费区间。

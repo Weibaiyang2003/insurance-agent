@@ -126,30 +126,70 @@ async def retrieve_insurance_clause(
 
     return content, artifact
 
-@tool
-async def get_current_insurance_plan(config:RunnableConfig)->str:
-    """查询当前用户最近一份尚未全部投保的保险方案。
 
-    当用户询问自己的方案，或希望调整已经保存的方案时使用。
-    返回方案名称、预算、产品及各方案项的投保状态。
+
+def _build_plan_items_artifact(data: dict[str, Any]) -> list[dict[str, Any]]:
+    """把方案项转换成前端可展示和跳转投保的产品卡片。"""
+    return [
+        {
+            **item["product"],
+            "id": item["id"],
+            "plan_id": item["plan_id"],
+            "product_id": item["product_id"],
+            "priority": item["priority"],
+            "annual_premium_budget": item["annual_premium_budget"],
+            "recommendation_reason": item["recommendation_reason"],
+            "status": item["status"],
+        }
+        for item in data["items"]
+    ]
+
+
+@tool(response_format="content_and_artifact")
+async def get_current_insurance_plan(config: RunnableConfig) -> tuple[str, dict[str, Any]]:
+    """查询当前用户的最新方案状态。
+
+    当用户查看或调整当前方案、询问投保入口、表示要去投保，
+    或核实方案内的产品是否已投保时使用。
+    有待投保方案时同步向前端输出推荐方案产品卡片。
     """
-    # 1. 从运行配置中读取用户信息
-    user_id = (config.get('configurable') or {}).get('user_id')
+    # 1. 从运行配置中读取当前用户。
+    user_id = (config.get("configurable") or {}).get("user_id")
     if user_id is None:
-        return "查询方案失败：运行配置中缺少 user_id，无法确定当前用户。"
-    
-    # 2. 复用已有方案服务，只读取当前方案
-    try:
-        async with AsyncSessionFactory() as session:
-            service = InsurancePlanService(session)
-            current_plan = await service.get_current_plan(user_id)
-    except InsurancePlanNotFound:
-        return "当前用户还没有未完成投保的保险方案。"
-    
-    # 3. 转为JSON数据，避免UUID等类型无法序列化
-    data = current_plan.model_dump(mode='json')
+        return "查询方案失败：运行配置中缺少 user_id，无法确定当前用户。", {}
 
-    # 4. 给模型保留调整方案需要的信息
+    # 2. 先查待投保方案，查不到再查同一用户的历史方案。
+    async with AsyncSessionFactory() as session:
+        service = InsurancePlanService(session)
+        try:
+            current_plan = await service.get_current_plan(user_id)
+        except InsurancePlanNotFound:
+            plans = await service.list_plans(user_id)
+            if not plans:
+                return (
+                    "当前用户还没有已保存的保险方案，也没有可点击的投保卡片。"
+                    "请先收集需求并保存方案后再引导投保。",
+                    {},
+                )
+
+            latest = plans[0]
+            if latest.status == "insured":
+                products = "\n".join(
+                    f"- {item.product.name}：{'已投保' if item.status == 'insured' else '未投保'}"
+                    for item in latest.items
+                )
+                return (
+                    f"当前没有待投保方案，最近方案《{latest.plan_name}》已完成投保。\n"
+                    f"方案产品及状态：\n{products}\n"
+                    "若用户想继续买保险，请先了解需求并规划新方案。",
+                    {},
+                )
+
+            # 两次查询之间若刚保存了新方案，按重新查到的状态返回。
+            current_plan = latest
+
+    # 3. 给模型保留调整方案需要的信息，给前端返回本轮卡片。
+    data = current_plan.model_dump(mode="json")
     model_data = {
         "plan_name": data["plan_name"],
         "summary": data["summary"],
@@ -170,8 +210,9 @@ async def get_current_insurance_plan(config:RunnableConfig)->str:
         ],
     }
     return (
-        "当前保险方案如下，调整时必须保留已投保的方案项：\n"
-        + json.dumps(model_data, ensure_ascii=False, indent=2)
+        "当前保险方案如下，调整时必须保留已投保的方案项。\n"
+        + json.dumps(model_data, ensure_ascii=False, indent=2),
+        {"plan_items": _build_plan_items_artifact(data)},
     )
 
 async def _prepare_insurance_plan(user_id:int,save_request:InsurancePlanSaveRequest)->dict[str,Any]:
@@ -290,25 +331,16 @@ async def save_insurance_plan(plan_name:str,items:list[SavePlanItemInput],config
     except ApplicationError as exc:
         return f"保存方案失败：{exc.message}, 请调整后重试。", {}
     
+    if saved.status == "insured":
+        return (
+            f"保险方案《{saved.plan_name}》已保存成功，所有产品均已投保，本轮没有待投保卡片。",
+            {},
+        )
     # 转为json数据
     data = saved.model_dump(mode='json')
 
-    plan_items = [
-        {
-            **item["product"],
-            "id": item["id"],
-            "plan_id": item["plan_id"],
-            "product_id": item["product_id"],
-            "priority": item["priority"],
-            "annual_premium_budget": item["annual_premium_budget"],
-            "recommendation_reason": item["recommendation_reason"],
-            "status": item["status"],
-        }
-        for item in data["items"]
-    ]
     return (
-        f"保险方案「{saved.plan_name}」已保存成功"
-        f"（共 {len(saved.items)} 款产品），"
-        "用户可在下方推荐方案产品卡片中点击“去投保”办理。",
-        {"plan_items": plan_items},
+        f"保险方案「{saved.plan_name}」已保存成功（共 {len(saved.items)} 款产品），"
+        "用户可在下方未投保产品的卡片中点击“去投保”办理。",
+        {"plan_items": _build_plan_items_artifact(data)},
     )
