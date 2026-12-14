@@ -8,10 +8,12 @@
 .env.local
 !.env.example
 !**/.env.example
-deploy/milvus/user.yaml
-!deploy/milvus/user.yaml.example
+/deploy/milvus/user.yaml
 *.pem
 *.key
+
+# --- 本机文档 ---
+/docs/
 
 # --- Python / uv / 测试与 Notebook 缓存 ---
 .venv/
@@ -25,7 +27,7 @@ __pycache__/
 .coverage
 htmlcov/
 .ipynb_checkpoints/
-pytest/
+
 
 # --- 前端 Node / Vite / TypeScript 产物 ---
 node_modules/
@@ -35,13 +37,14 @@ npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 
-# --- 练习 Notebook 与临时解析产物（仅保留回归测试目录） ---
-agent-service/notebooks/*
-!agent-service/notebooks/regression/
+# --- 练习 Notebook、临时解析产物与临时测试脚本 ---
+pytest/
 
 # --- 条款与费率表数据 ---
 agent-service/data/processed/
-# 如不希望将 20 份条款/费率表 PDF（约 16.96 MB）随仓库提交，可取消下面一行注释：
+
+
+# 如不希望将 20 份条款/费率表 PDF 随仓库提交，可取消下面一行注释：
 # agent-service/data/raw/
 
 # --- IDE / 系统文件 / 日志 ---

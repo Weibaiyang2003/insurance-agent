@@ -58,7 +58,7 @@ export function AuthModal({
       centered
     >
       <div className="auth-modal__header">
-        <h2>{registering ? '注册安心保账号' : '登录安心保'}</h2>
+        <h2>{registering ? '注册保险优选账号' : '登录保险优选'}</h2>
       </div>
       <Form<AuthFormValues>
         key={mode}

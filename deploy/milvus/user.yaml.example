@@ -1,0 +1,10 @@
+credential:
+  dashscope_apikey:
+    apikey: your_dashscope_api_key
+function:
+  rerank:
+    model:
+      providers:
+        ali:
+          credential: xxxxx
+          url: xxxxx

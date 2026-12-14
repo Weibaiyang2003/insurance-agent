@@ -131,9 +131,9 @@ export function HomePage({
       {messageHolder}
       <header className="site-header">
         <div className="site-header__inner">
-          <a className="brand" href="/" aria-label="安心保首页">
+          <a className="brand" href="/" aria-label="保险优选首页">
             <span className="brand__mark"><SafetyCertificateOutlined /></span>
-            <span><strong>安心保</strong><small>保险优选平台</small></span>
+            <span><strong>保险优选</strong><small>智能保险平台</small></span>
           </a>
           <nav className="site-nav" aria-label="主导航">
             <a className="is-active" href="#products">保险产品</a>

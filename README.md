@@ -1,245 +1,268 @@
-# 安心保本地运行与项目隔离
+# 保险优选（Insurance Mall & Multi-Agent System）
 
-本项目使用 **本机 Python 3.12 后端 + 本机 Vite 前端 + Docker 数据服务 + 本机 Ollama**。Docker Compose 项目名固定为 `insurance-local`。
+保险优选是面向保险学习与业务演示的项目，串联产品浏览、保费试算、多智能体咨询、方案审批、演示投保和理赔指引。
 
-当前 `main.py` 已启用完整应用生命周期，以及产品、会话和聊天路由，健康接口为 `/health`。架构、功能状态、完整启动步骤、流程图、必须完善项及迭代计划见 **[项目架构与运行说明](docs/PROJECT_GUIDE.md)**（2026-11-24 核对）。
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688)
+![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1)
+![Milvus 3.0](https://img.shields.io/badge/Milvus-3.0-00A1EA)
+![React 18](https://img.shields.io/badge/React-18-61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6)
+![Ant Design 5](https://img.shields.io/badge/Ant%20Design-5-1677FF)
+![Langfuse](https://img.shields.io/badge/Langfuse-Tracing-FF622E)
 
-## 历史环境验证结果（2026-11-23）
+## 1. 项目简介
 
-- PostgreSQL、etcd、MinIO、Milvus 四个容器均已启动并通过健康检查。
-- PostgreSQL 已初始化 12 个演示产品，后端连接池及 Checkpointer 初始化通过。
-- 本项目的 Milvus 3.0.0 已通过 `127.0.0.1:19531` 连接验证，当前尚未执行条款知识库入库。
-- ARK 基础调用、意图路由结构化输出以及 DashScope 重排接口均已验证。
-- 前端生产构建、前端页面、练习健康接口和前端代理配置均已验证。
-- 原有 10 个容器的镜像、端口和数据挂载经比对未发生修改。
-- Ollama 程序和模型文件已经就绪；本机模型服务仍需按下文命令启动。
+商城负责展示产品及试算入口，智能顾问负责按需求查询条款、配置方案和跟进已有保障。业务数据与会话状态持久化到 PostgreSQL，条款向量与关键词索引由 Milvus 管理。网页端通过 SSE 接收顾问回答、引用、卡片和审批请求。
 
-## 访问地址
+产品、保费、保单与理赔记录用于演示。保费由 mock 适配器计算，投保页模拟支付完成后的业务状态更新。
 
-| 服务 | 本机地址 | 说明 |
-| --- | --- | --- |
-| 前端 | http://127.0.0.1:5175 | Vite，端口占用时直接报错 |
-| 后端 | http://127.0.0.1:8008 | FastAPI |
-| 接口文档 | http://127.0.0.1:8008/docs | Swagger |
-| 健康接口 | http://127.0.0.1:8008/health | 当前启用，返回进程健康状态 |
-| PostgreSQL | `127.0.0.1:5433` | 数据库 `insurance` |
-| Milvus | `127.0.0.1:19531` | 容器内端口仍为 19530 |
-| Milvus 健康检查 | http://127.0.0.1:19091/healthz | 容器内端口 9091 |
-| MinIO API | `127.0.0.1:19000` | Milvus 对象存储 |
-| MinIO 控制台 | http://127.0.0.1:19001 | 账号密码见 `deploy/.env` |
-| Ollama | http://127.0.0.1:11434 | 复用本机已安装的模型服务 |
-| Attu（按需启动） | http://127.0.0.1:13000 | `tools` profile，不随基础服务启动 |
+## 2. 核心功能全景
 
-## 镜像复用与资源隔离
-
-本项目复用本机已有的兼容镜像，创建自己的容器、网络和数据卷：
-
-| 服务 | 配置镜像 | 复用情况 |
-| --- | --- | --- |
-| PostgreSQL | `postgres:16` | 复用已有镜像 |
-| etcd | `quay.io/coreos/etcd:v3.5.18` | 复用已有镜像 |
-| MinIO | `minio/minio:RELEASE.2024-05-28T17-19-04Z` | 复用已有镜像 |
-| Milvus | `milvusdb/milvus:v3.0.0` | 当前项目单独准备的版本 |
-| Attu | `zilliz/attu:v3.0.0-beta.6` | 可选，首次使用时准备 |
-
-原有 Milvus 2.5 镜像继续供原项目使用。当前代码使用服务端模型重排，相关功能见 [Milvus DashScope Ranker 文档](https://blog.milvus.io/docs/dashscope-ranker.md)。本项目保留与 PyMilvus 3.x 配套的 Milvus 3.0。
-
-Compose 设置 `pull_policy: missing`，已有相同标签的镜像直接复用。镜像层由 Docker 共享；容器写入和业务数据分别保存。
-
-本项目资源名称如下：
-
-- 容器：`insurance-local-postgres-1`、`insurance-local-etcd-1`、`insurance-local-minio-1`、`insurance-local-milvus-1`。
-- 网络：`insurance-local_insurance-net`。
-- 数据卷：`insurance-local_postgres_data`、`insurance-local_etcd_data`、`insurance-local_minio_data`、`insurance-local_milvus_data`。
-- 可选 Attu 数据卷：`insurance-local_attu-data`。
-
-所有宿主机端口绑定 `127.0.0.1`。端口选择同时避开了其他项目运行中及已停止容器声明的端口，便于之后同时启动其他项目。容器之间使用本项目网络内的 `etcd`、`minio`、`milvus` 服务名。
-
-## 配置文件
-
-| 文件 | 用途 |
+| 模块 | 已完成的操作 |
 | --- | --- |
-| `agent-service/.env` | 后端、模型接口、数据库、RAG、CORS |
-| `frontend/.env` | 前端监听地址与后端代理 |
-| `deploy/.env` | Docker 镜像、端口、数据库及 MinIO 凭据 |
-| `deploy/docker-compose.yml` | 本项目独立的数据服务 |
-| `deploy/milvus/user.yaml` | Milvus 使用的 DashScope 重排 Key 和地址 |
-| `agent-service/.python-version` | 固定默认 Python 3.12 |
+| 注册登录与多用户隔离 | 支持注册、用户名或邮箱登录、JWT 访问令牌、刷新和退出。会话、保险方案、保单与理赔记录按当前用户查询。 |
+| 保险商城与动态保费试算 | 浏览、筛选和查看产品。按产品读取动态试算模板，填写字段后获得模拟年缴保费，并保存试算记录。 |
+| 多智能体意图路由 | 寒暄走规则匹配，其他问题结合会话上下文路由到保险顾问、理赔顾问、闲聊、转人工提示或兜底。 |
+| 保险方案与人工审批 | 顾问先查询候选产品并生成方案。用户审批后保存，未投保的方案项提供演示投保入口。 |
+| 条款 RAG 与原文溯源 | Milvus 检索子块，服务端回查 PostgreSQL 父块并给出来源编号。聊天里的角标可打开对应条款，历史消息会恢复引用。 |
+| 保单与理赔指引 | 完成模拟投保后查询保单，查看已有理赔记录、理赔流程和所需材料，下载示例申请表。 |
 
-数据库名、用户名和密码已在后端与 Docker 配置间对齐。`DatabaseSettings` 会把 `DB_NAME` 写入连接 URL，无需额外设置 `PGDATABASE`。
+### 一条演示路径
 
-### 后端核心配置
+1. 登录演示账号，从商城打开一款产品，按页面模板完成试算。
+2. 进入智能顾问，说明险种需求和预算，核对推荐产品与条款来源。
+3. 在审批卡片确认保存方案，从待投保产品卡片进入演示投保。
+4. 完成模拟投保后回到顾问，查询最新方案状态、保单及对应理赔指引。
 
-```dotenv
-APP_HOST=127.0.0.1
-APP_PORT=8008
-APP_CORS_ORIGINS=["http://127.0.0.1:5175","http://localhost:5175"]
-DB_HOST=127.0.0.1
-DB_PORT=5433
-DB_NAME=insurance
-DB_USER=admin
-DB_PASSWORD=admin123
-DB_ECHO=false
-MILVUS_HOST=127.0.0.1
-MILVUS_PORT=19531
-MILVUS_COLLECTION=insurance_collection
-OLLAMA_BASE_URL=http://127.0.0.1:11434
-EMBEDDING_MODEL=qwen3-embedding:0.6b
-EMBEDDING_DIMENSIONS=1024
+## 3. 系统架构与工程亮点
+
+```mermaid
+flowchart LR
+    UI["React 前端"] -->|"REST 与 SSE"| API["FastAPI（认证与业务接口）"]
+    API -->|"聊天"| GRAPH["LangGraph（意图路由）"]
+    GRAPH --> ADVISOR["保险顾问"]
+    GRAPH --> CLAIM["理赔顾问"]
+    GRAPH --> CHAT["闲聊与兜底"]
+    ADVISOR --> TOOLS["业务工具（产品、试算、方案、保单与理赔）"]
+    CLAIM --> TOOLS
+    ADVISOR --> RAG["在线条款检索"]
+    CLAIM --> RAG
+    API --> DB["PostgreSQL（业务、父块与检查点）"]
+    GRAPH --> DB
+    TOOLS --> DB
+    RAG --> VDB["Milvus（向量与关键词子块）"]
+    RAG --> DB
+    RAG --> MODEL["Ollama 向量模型与精排服务"]
+    GRAPH --> LLM["对话模型服务"]
+    OFFLINE["离线入库（PDF 解析与切块）"] --> VDB
+    OFFLINE --> DB
+    GRAPH -.->|"可选追踪"| OBS["Langfuse"]
 ```
 
-密码和 API 凭据保留在本地配置文件中。修改数据库密码时，同步修改后端 `DB_PASSWORD` 和 Docker `POSTGRES_PASSWORD`；已有 PostgreSQL 数据卷的数据库密码需要在数据库内同步变更，修改环境变量不会自动修改已有账户。
+### 五项工程设计
 
-当前本地 PostgreSQL 连接信息：地址 `127.0.0.1`，端口 `5433`，数据库 `insurance`，用户名 `admin`，密码 `admin123`。已将现有数据库角色改名并更新密码，原有数据及权限保留。修改账号后，重启每个已经打开的 Notebook 内核和正在使用数据库的后端进程，让连接池读取新凭据；数据库客户端中保存的连接也使用新账号和密码。
+1. **文本和 UI 数据双通道。** 工具把面向模型的文本与前端所需的 `artifact` 一起返回。SSE 即时发送条款来源和正文，产品、方案项和保单卡片在正文结束后发送；遇到人工中断时，已暂存的卡片先于审批事件发送。
+2. **RAG 在线与离线解耦。** 在线检索复用 Milvus 和精排 HTTP 连接。FastAPI 在 `lifespan` 预热检索组件，预热失败时仍能启动，下一次条款检索时重试。MinerU 只在离线 PDF 入库时初始化，精排失败时可回退到原召回顺序。
+3. **投保状态以数据库为准。** 模拟支付通过接口更新方案项并生成保单。顾问在查询方案或核实投保状态时读取最新状态；聊天页面也会刷新关联方案项的状态，已投保卡片的操作随之更新。
+4. **方案写入与审批分开。** 方案变更通过事务和行锁保持一致。审批预览先完成只读查询并退出数据库会话，再触发 LangGraph `interrupt()`，用户批准后重新开启写入事务。
+5. **Langfuse 追踪按请求隔离。** 每轮聊天创建自己的 `CallbackHandler`，复用进程中的追踪客户端，附带用户 ID 和会话 ID。服务关闭时刷新队列并关闭客户端。
 
-### ARK 模型接口
+## 4. 技术栈与目录结构
 
-后端沿用你已有的模型名和凭据，通过 OpenAI 兼容客户端连接 ARK：
+| 层次 | 技术与职责 |
+| --- | --- |
+| 前端 | React 18、TypeScript、Vite、Ant Design 5，负责商城、聊天、审批卡片及演示投保。 |
+| Web 与业务层 | Python 3.12、FastAPI、Pydantic、SQLAlchemy Async，组织路由、参数模型和业务事务。 |
+| Agent | LangChain 与 LangGraph，负责意图路由、工具调用、检查点和人工审批恢复。 |
+| 数据层 | PostgreSQL 16 保存业务、条款父块和检查点。Milvus 3.0 保存条款子块检索索引，依赖 etcd 与 MinIO。 |
+| 检索与入库 | Ollama 生成向量，在线调用兼容精排 API；MinerU 负责离线 PDF 解析。 |
+| 运行与观测 | Docker Compose 管理数据服务。Langfuse 可选，用于调试模型、路由和工具调用。 |
 
-```dotenv
-LLM_PROVIDER=openai
-LLM_BASE_URL=https://ark.cn-beijing.volces.com/api/v3
-MODEL=deepseek-v4-1-flash-260910
+```text
+.
+├── agent-service/
+│   ├── app/
+│   │   ├── agents/          # 路由、顾问与工具
+│   │   ├── core/            # 配置、日志与异常
+│   │   ├── infra/           # 数据库、检查点和追踪
+│   │   ├── modules/         # 八个业务模块
+│   │   └── rag/             # 在线检索与离线入库组件
+│   ├── data/raw/            # 条款 PDF 与费率表
+│   └── scripts/             # 离线入库入口
+├── frontend/
+│   └── src/                # 商城、顾问、投保及公共组件
+└── deploy/
+    ├── .env.example        # Compose 配置模板
+    ├── docker-compose.yml  # 本地数据服务
+    ├── milvus/             # 可选配置模板
+    └── postgres/init/      # 初始结构与演示数据
 ```
 
-Key 可使用现有的 `API_KEY` 或 `ARK_API_KEY`。配置类也兼容 `LLM_API_KEY`、`DEEPSEEK_API_KEY`；多个 Key 同时存在时优先级为 `LLM_API_KEY`、`API_KEY`、`ARK_API_KEY`、`DEEPSEEK_API_KEY`。模型名优先读取 `CHAT_MODEL`，其次读取 `MODEL`。
+## 5. 快速启动
 
-意图路由、闲聊、保险顾问和 RAG 入库统一读取这组配置，不再单独写死模型名。ARK 接口地址参见 [官方接入文档](https://docs.volcengine.com/docs/ark/quick-start?lang=en)。
+以下命令以 PowerShell 为例，从仓库根目录开始执行。后端、前端和 Ollama 在宿主机运行，Compose 启动数据服务。
 
-### RAG 凭据
+### 5.1 安装依赖
 
-- `MINERU_TOKEN`：用于条款 PDF 解析。
-- `DASHSCOPE_API_KEY`、`DASHSCOPE_BASE_URL`：保留现有配置。
-- Milvus 的 `user.yaml` 已复用后端的 DashScope Key，并配置对应的重排地址。
+- Python 3.12 和 `uv`，用于后端。
+- Node.js 22 和 npm，用于运行 Vite 前端。
+- Docker Desktop 或 Docker Engine（Linux 容器）以及 Docker Compose v2。
+- Ollama，以及可调用的对话模型与精排服务。
 
-Milvus 在容器内直接调用重排接口。以后更换 DashScope Key 时，同步修改后端 `.env` 和 `deploy/milvus/user.yaml`，然后仅重启本项目 Milvus。
-
-### 前端配置
-
-```dotenv
-VITE_DEV_HOST=127.0.0.1
-VITE_DEV_PORT=5175
-VITE_BACKEND_HOST=127.0.0.1
-VITE_BACKEND_PORT=8008
-```
-
-浏览器请求 `/api/v1/...`，Vite 将 `/api` 原样代理至本项目后端。`VITE_*` 中只放公开的前端配置。
-
-## 启动顺序
-
-### 1. Docker 数据服务
-
-先打开 Docker Desktop，使用 Linux 容器引擎。在项目根目录执行：
+### 5.2 复制配置模板
 
 ```powershell
-Set-Location D:\insurance
-
-docker compose --env-file .\deploy\.env -p insurance-local -f .\deploy\docker-compose.yml config --quiet
-
-docker compose --env-file .\deploy\.env -p insurance-local -f .\deploy\docker-compose.yml up -d --wait --wait-timeout 300
+if (-not (Test-Path ./deploy/.env)) {
+    Copy-Item ./deploy/.env.example ./deploy/.env
+}
+if (-not (Test-Path ./agent-service/.env)) {
+    Copy-Item ./agent-service/.env.example ./agent-service/.env
+}
+if (-not (Test-Path ./frontend/.env)) {
+    Copy-Item ./frontend/.env.example ./frontend/.env
+}
 ```
 
-默认启动 PostgreSQL、etcd、MinIO、Milvus。首次新建的 PostgreSQL 数据卷会执行 `deploy/postgres/init/` 下的两份 SQL，创建业务表、12 个演示产品及 Agent 表；后端初始化 Checkpointer 时会创建相应检查点表。
+在本地配置中替换示例凭据。将后端 `DB_NAME`、`DB_USER`、`DB_PASSWORD` 和 `DB_PORT` 分别与 Compose 的 `POSTGRES_DB`、`POSTGRES_USER`、`POSTGRES_PASSWORD` 和 `POSTGRES_PORT` 对齐。后端还需要填入对话模型、精排和 JWT 配置，详见[核心环境变量](#6-核心环境变量)。
 
-如果镜像下载发生 `unexpected EOF`，重试上面的启动命令即可继续使用已缓存的镜像层。
+仓库提供 `.env.example` 和 [Milvus 配置示例](deploy/milvus/user.yaml.example)。各目录下的 `.env` 和 `deploy/milvus/user.yaml` 由 Git 忽略，可在本机填写实际配置。
 
-### 2. Ollama
+### 5.3 启动 Docker 数据服务
 
-程序位置为 `D:\Ollama`，模型存储目录为 `D:\OllamaModels`，项目模型 `qwen3-embedding:0.6b` 已下载。
+Compose 将本地 `deploy/milvus/user.yaml` 挂载为 Milvus 的可选覆盖配置。首次运行且该文件缺失时，生成空配置以采用镜像默认设置。在线精排由后端调用。 [Milvus 配置说明](https://milvus.io/docs/configure-docker.md)
 
-确认 Ollama 应用正在运行。也可以在独立 PowerShell 终端启动服务：
+```powershell
+if (-not (Test-Path ./deploy/milvus/user.yaml)) {
+    New-Item -ItemType Directory -Path ./deploy/milvus -Force | Out-Null
+    '{}' | Set-Content ./deploy/milvus/user.yaml -Encoding ascii
+}
+```
+
+进入 `deploy/` 后启动。Compose 会自动读取该目录的 `docker-compose.yml` 和 `.env`。进入项目根目录`insurance`.
+
+```powershell
+cd deploy
+docker compose up -d --wait
+```
+
+`--wait` 会等 PostgreSQL、etcd、MinIO 和 Milvus 就绪再返回。首次创建 PostgreSQL 数据卷时，镜像执行初始化 SQL 并加载演示数据。已有数据卷会继续使用原有数据库内容。
+
+### 5.4 启动 Ollama 并拉取向量模型
+
+这里以配置`qwen3-embedding:0.6b`为例，如果 Ollama 已以桌面应用或服务运行，直接在另一个终端拉取模型。否则先在独立终端启动服务。
 
 ```powershell
 ollama serve
-在另一个终端可以进行测试
-ollama run qwen3-embedding:0.6b "你好"
 ```
 
-已有服务监听 `11434` 时直接使用现有服务。检查：
-
 ```powershell
-Invoke-RestMethod http://127.0.0.1:11434/api/version
-& "D:\Ollama\ollama.exe" list
+ollama pull qwen3-embedding:0.6b
+ollama list
 ```
 
-### 3. 本机后端
+默认的 `EMBEDDING_DIMENSIONS` 为 1024。在线检索与入库应使用同一模型和维度。
 
-项目环境已经使用 Python 3.12.14。首次在新环境安装依赖时执行 `uv sync --frozen --python 3.12`，日常启动：
+### 5.5 启动后端
+
+在从仓库根目录`insurance`打开的终端执行：
 
 ```powershell
-Set-Location D:\insurance\agent-service
+cd agent-service
+uv sync --frozen --python 3.12
 uv run --frozen python -X utf8 -m app.main
 ```
 
-`-X utf8` 避免 Windows 默认 GBK 编码无法输出日志中的 Unicode 字符。项目入口负责 Windows psycopg 所需的 Selector 事件循环。
+后端启动时检查 PostgreSQL，初始化 LangGraph Checkpointer，并尝试预热在线检索。访问 [健康接口](http://127.0.0.1:8008/health) 可确认进程已启动。
 
-Notebook 选择 **Insurance Agent (Python 3.12)**，解释器为 `D:\insurance\agent-service\.venv\Scripts\python.exe`。
-
-Notebook 默认以所在目录运行。项目虚拟环境的 `.venv\Lib\site-packages\insurance_local.pth` 已加入后端根目录，直接选择这个 `.venv` 内核也能导入 `app`，并保留各 Notebook 原有的相对文件路径。新增此配置后，已打开的 Notebook 需重启内核，再从第一个单元格运行。
-
-如果删除并重建 `.venv`，该导入路径配置也会被删除；此时选择已注册的 **Insurance Agent (Python 3.12)** 内核，它通过 `PYTHONPATH` 提供相同的后端导入路径。
-
-### 4. 本机前端
-
-首次在新环境安装依赖时执行 `npm.cmd ci`，日常启动：
+**可选：首次构建条款知识库。** 需要调试条款问答时，先在后端本地配置中填写 `MINERU_TOKEN`，然后在 `agent-service/` 目录执行：
 
 ```powershell
-Set-Location D:\insurance\frontend
-npm.cmd run dev
-```
-
-访问 http://127.0.0.1:5175。若该地址已经是本项目的 Vite 服务，可直接使用；配置已开启 `strictPort`，不会悄悄改用其他端口。
-
-## 验证
-
-```powershell
-Invoke-RestMethod http://127.0.0.1:8008/health
-```
-
-当前应返回 `status: ok`。产品、会话和聊天路由均已注册；产品列表 `/api/v1/products` 返回数组，分页接口 `/api/v1/products/list_total` 返回分页对象。数据库已经初始化 12 个演示产品；当前前端登录为固定用户 ID 1 的演示登录。完整功能状态和必须完善的内容见 [项目架构与运行说明](docs/PROJECT_GUIDE.md)。
-
-Notebook 已经导入过 `settings` 或数据库连接池时，修改 `.env` 后重启对应内核，再运行相关单元格，以加载新端口和连接地址。
-
-Docker 状态与日志：
-
-```powershell
-Set-Location D:\insurance
-docker compose --env-file .\deploy\.env -p insurance-local -f .\deploy\docker-compose.yml ps
-docker compose --env-file .\deploy\.env -p insurance-local -f .\deploy\docker-compose.yml logs --tail 100
-```
-
-## 条款知识库入库
-
-数据库初始化只创建业务表和演示数据。首次条款检索前，需要将 `agent-service/data/raw/kb/` 下的 PDF 解析入库：
-
-```powershell
-Set-Location D:\insurance\agent-service
 uv run --frozen python -X utf8 -m scripts.ingest_rag
 ```
 
-此过程调用 MinerU 和 ARK 云端服务，通过 Ollama 生成向量，将父块写入本项目 PostgreSQL、子块写入本项目 Milvus。运行前确认凭据、服务网络与用量额度可用。脚本按产品替换已有知识块，重复执行会重新解析并调用模型。
+脚本根据数据库中的产品记录读取 `agent-service/data/raw/kb/` 下对应的条款 PDF。解析和切块后的子块写入 Milvus，父块写入 PostgreSQL。
 
-产品、会话管理及聊天路由已经启用。方案管理与投保页面还缺少相应后端业务接口，理赔和转人工节点目前仅返回固定文字；这些部分尚未形成业务闭环。
+### 5.6 启动前端
 
-## 按需管理
-
-Attu 为可选管理工具，显式指定服务时才启动：
+在另一个从仓库根目录`insurance`打开的终端执行：
 
 ```powershell
-Set-Location D:\insurance
-docker compose --env-file .\deploy\.env -p insurance-local -f .\deploy\docker-compose.yml up -d attu
+cd frontend
+npm run dev
 ```
 
-仅重启本项目 Milvus：
+在 [商城首页](http://127.0.0.1:5175) 使用演示账号 **`demo / 123456`** 登录本地演示环境。
+
+### 5.7 访问地址
+
+| 服务 | 默认地址 | 说明 |
+| --- | --- | --- |
+| 保险优选 | <http://127.0.0.1:5175> | Vite 开发服务器，`/api` 代理到后端 |
+| FastAPI | <http://127.0.0.1:8008> | 业务 API |
+| Swagger | <http://127.0.0.1:8008/docs> | 接口文档 |
+| 后端健康检查 | <http://127.0.0.1:8008/health> | 进程状态 |
+| PostgreSQL | `127.0.0.1:5433` | 默认数据库 `insurance` |
+| Milvus | `127.0.0.1:19531` | SDK 连接端口 |
+| Milvus 健康检查 | <http://127.0.0.1:19091/healthz> | HTTP 健康接口 |
+| MinIO | `127.0.0.1:19000` / <http://127.0.0.1:19001> | 对象存储 API / 控制台 |
+| Ollama | <http://127.0.0.1:11434> | 本机向量服务 |
+| Attu | <http://127.0.0.1:13000> | 通过 `tools` profile 按需启动 |
+
+## 6. 核心环境变量
+
+完整清单见 [后端模板](agent-service/.env.example)、[Compose 模板](deploy/.env.example) 和 [前端模板](frontend/.env.example)。
+
+### 启动与接入模型
+
+| 配置组 | 需要填写的值 |
+| --- | --- |
+| 应用 | `APP_NAME` 来自后端模板。修改前端地址时，同步调整 JSON 数组格式的 `APP_CORS_ORIGINS`。 |
+| 数据库 | `DB_*` 与 Compose 的 PostgreSQL 用户、数据库和宿主机端口对齐。首次运行前设置 `POSTGRES_PASSWORD` 和 `MINIO_ROOT_PASSWORD`。 |
+| 对话模型 | `LLM_API_KEY` 和 `CHAT_MODEL` 为必填。根据供应商配置 `LLM_PROVIDER` 和 `LLM_BASE_URL`。 |
+| 精排 | 填写 `RERANKER_BASE_URL`、`RERANKER_MODEL` 和 `RERANKER_API_KEY`。后端在基础地址追加 `/rerank`。 |
+| JWT | `JWT_SECRET` 为必填，使用独立的随机密钥。本机 HTTP 使用 `AUTH_COOKIE_SECURE=false`。 |
+
+### 按功能启用
+
+- **条款检索。** 使用 `MILVUS_*`、`OLLAMA_*` 和 `EMBEDDING_DIMENSIONS` 配置检索环境。后端模板提供本机默认地址。
+- **离线入库。** `MINERU_TOKEN` 仅运行 `scripts/ingest_rag.py` 时需要。在线 API 可以在没有该项的情况下启动。
+- **Langfuse。** `LANGFUSE_TRACING_ENABLED` 默认关闭。启用时填写同一项目的公钥与密钥及所在区域的 `LANGFUSE_BASE_URL`；环境标签和超时由 `LANGFUSE_TRACING_ENVIRONMENT` 与 `LANGFUSE_TIMEOUT` 配置。
+- **前端。** `VITE_DEV_*` 指定监听地址与端口，`VITE_BACKEND_*` 指定开发代理目标。修改后重启 Vite。
+
+## 7. API 模块
+
+接口字段、认证要求和响应结构见 [Swagger](http://127.0.0.1:8008/docs)。聊天流由 `POST /api/v1/chat` 返回 SSE，普通提问和方案审批结果从同一入口提交。
+
+| 业务模块 | 路由入口 | 作用 |
+| --- | --- | --- |
+| 认证 | `/api/v1/auth` | 注册、登录、刷新令牌和登出 |
+| 产品 | `/api/v1/products` | 产品列表、筛选候选产品、详情和试算模板 |
+| 保费试算 | `/api/v1/premium/calculate` | 提交试算参数并获取模拟报价 |
+| 会话管理 | `/api/v1/chat-threads` | 会话创建、列表、重命名、删除与历史消息 |
+| 聊天 | `/api/v1/chat` | 发起对话或恢复审批，流式推送结构化事件 |
+| 保险方案 | `/api/v1/insurance-plans` | 查询、保存方案与标记方案项已投保 |
+| 保单 | `/api/v1/policies` | 查询当前用户的保单列表与详情 |
+| 理赔 | `/api/v1/claims`、`/api/v1/claim-guides` | 理赔记录、材料指引及示例申请表下载 |
+
+
+
+## 8. 本地运维与后续规划
+
+### 数据服务管理
+
+以下命令在 `deploy/` 目录执行，管理 `insurance-local` 的数据服务。
 
 ```powershell
-docker compose --env-file .\deploy\.env -p insurance-local -f .\deploy\docker-compose.yml restart milvus
+docker compose ps
+docker compose logs --tail 100 milvus
+docker compose --profile tools up -d attu
 ```
 
-仅停止本项目数据服务：
+需要单独检查配置时，执行 `docker compose config --quiet`。停止服务时，执行 `docker compose stop`。如果条款检索无法使用，先访问 `http://127.0.0.1:19091/healthz` 检查 Milvus，再用 `ollama list` 确认向量模型已安装。Notebook 修改本机环境变量后，重启所用内核以重新加载配置。
 
-```powershell
-docker compose --env-file .\deploy\.env -p insurance-local -f .\deploy\docker-compose.yml stop
-```
+### 后续规划
 
-所有管理命令都使用 `-p insurance-local` 和本项目 Compose 文件，作用范围限定在本项目。`stop` 保留容器和数据；不带 `-v` 的 `down` 保留数据卷。
+1. 前端接入 `/api/v1/auth/refresh` 无感续期，减少普通使用中的重复登录。
+2. 建立 RAG 与意图路由量化评测集，分别观察召回、引用准确率和路由命中率。

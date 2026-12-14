@@ -1,32 +1,26 @@
-# 安心保前端
+# 保险优选前端
 
-React + Ant Design 前端，本机使用 Vite 开发服务器。
+基于 React 18、TypeScript、Ant Design 5 和 Vite，提供商城、智能顾问和演示投保页面。
 
-当前后端保留练习入口，仅启用 `/healthy`。商城产品和会话页面会在对应业务 API 启用后使用；现有前端代理地址已准备好。
+## 开发启动
+
+从 `frontend/` 目录执行：
 
 ```powershell
-Set-Location D:\insurance\frontend
+if (-not (Test-Path ./.env)) {
+    Copy-Item ./.env.example ./.env
+}
 npm.cmd ci
 npm.cmd run dev
 ```
 
-访问 http://127.0.0.1:5175。依赖已安装且未变更时，可直接执行 `npm.cmd run dev`。
+打开 <http://127.0.0.1:5175>。开发服务器将 `/api` 代理到后端，默认目标为 <http://127.0.0.1:8008>。监听和代理配置见 [.env.example](.env.example)。如果默认前端端口被占用，Vite 会报错。
 
-`frontend/.env` 已配置：
-
-```dotenv
-VITE_DEV_HOST=127.0.0.1
-VITE_DEV_PORT=5175
-VITE_BACKEND_HOST=127.0.0.1
-VITE_BACKEND_PORT=8008
-```
-
-Vite 将 `/api` 代理到 `http://127.0.0.1:8008`，端口占用时会报错。修改配置后重启前端，或确认 Vite 已自动重新加载配置。
-
-构建：
+## 构建与检查
 
 ```powershell
 npm.cmd run build
+npm.cmd run lint
 ```
 
-前后端均在本机启动；`deploy/docker-compose.yml` 仅管理本项目的数据服务。完整说明见项目根目录 `README.md`。
+构建产物位于 `dist/`。后端及数据服务的启动顺序见[项目 README](../README.md#5-快速启动)。
