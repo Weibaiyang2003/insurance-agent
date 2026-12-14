@@ -271,13 +271,14 @@ export function AdvisorPage({ session, onBack, onSessionExpired, onApplyProduct 
           removeEmptyAssistantMessage();
         },
       });
-      setThreads((current) =>
-        current.map((thread) =>
-          thread.id === threadId
-            ? { ...thread, title: thread.title === '保险咨询' ? content.slice(0, 20) : thread.title }
-            : thread,
-        ),
-      );
+      try {
+        const refreshed = await listChatThreads(accessToken);
+        setThreads(refreshed);
+      } catch (reason) {
+        if (isUnauthorized(reason)) {
+          onSessionExpired();
+        }
+      }
     } catch (reason) {
       if (isUnauthorized(reason)) {
         onSessionExpired();

@@ -1,23 +1,31 @@
-from sqlalchemy import select,update,func
+from sqlalchemy import select,update,func,case
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.chat_thread.models import ChatThread
 from uuid import UUID
 
-
+DEFAULT_THREAD_TITLES = ("保险咨询", "新会话")
 class ChatThreadRepository:
 
     def __init__(self, session:AsyncSession):
         self.session = session
     
 
-    async def touch(self, user_id: int, thread_id: UUID | str) -> None:
-        """更新会话的最后活跃时间"""
-        await self.session.execute(
-            update(ChatThread)
-            .where(ChatThread.id == thread_id, ChatThread.user_id == user_id)
-            .values(updated_at=func.now())
-    )
+    async def touch(self, user_id: int, thread_id: UUID | str, auto_title: str | None = None) -> None:
+            """更新活跃时间，标题仍为占位值时自动命名。"""
+            stmt = (
+                update(ChatThread)
+                .where(ChatThread.id == thread_id, ChatThread.user_id == user_id)
+                .values(updated_at=func.now())
+            )
+            if auto_title:
+                stmt = stmt.values(
+                    title=case(
+                        (ChatThread.title.in_(DEFAULT_THREAD_TITLES), auto_title),
+                        else_=ChatThread.title,
+                    )
+                )
+            await self.session.execute(stmt)
 
     async def add(self, chat_thread: ChatThread):
         self.session.add(chat_thread)

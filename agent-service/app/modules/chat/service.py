@@ -88,7 +88,17 @@ def collect_additional_info(messages: list,user_message_id: str,sent_items: set,
 
     return packets
 
+def build_auto_thread_title(message: str | None, max_length: int = 20) -> str | None:
+    """从第一条有效业务消息生成标题。"""
+    title = " ".join((message or "").split())
+    if not title:
+        return None
 
+    from app.agents.intent_router import match_social_intent
+
+    if match_social_intent(title):
+        return None
+    return title[:max_length]
 
 class ChatService:
 
@@ -145,6 +155,9 @@ class ChatService:
         # 每个轮次单独记录，互不影响
         sent_items = set()
 
+        # 初始化本轮的卡片列表
+        deferred_cards: list[dict] = []
+
         # 父图和子图可能重复报告同一个中断，每次请求只发送一次。
         sent_interrupts = set()
 
@@ -196,7 +209,11 @@ class ChatService:
                                 event_data.get("messages") or [], user_message_id, sent_items
                             )
                             for packet in packets:
-                                yield ServerSentEvent(event='additional_info',data=packet)
+                                if "clause_sources" in packet:
+                                    # 条款来源一收到就发送到前端，前端可以渲染可点击角标
+                                    yield ServerSentEvent(event="additional_info", data=packet)
+                                else:
+                                    deferred_cards.append(packet)
                         # 中断信息在params.interrupts中，不在data中
                         for pending in params.get("interrupts") or []:
                             interrupt_data = extract_pending_interrupt({'interrupts':[pending]})
@@ -208,7 +225,10 @@ class ChatService:
                             if key in sent_interrupts:
                                 continue
                             sent_interrupts.add(key)
-                            yield ServerSentEvent(event='interrupt',data=interrupt_data)
+                            for packet in deferred_cards:
+                                yield ServerSentEvent(event="additional_info", data=packet)
+                            deferred_cards.clear()
+                            yield ServerSentEvent(event="interrupt", data=interrupt_data)
 
                     elif method == "messages":
                         if not event_data:
@@ -222,7 +242,10 @@ class ChatService:
                             delta = data.get("delta")
                             if isinstance(delta, dict) and delta.get("text"):
                                 yield ServerSentEvent(data=delta["text"], event="message")
-            
+            # 正文输出完成后，按收集顺序发送剩余卡片。
+            for packet in deferred_cards:
+                yield ServerSentEvent(event="additional_info", data=packet)
+            deferred_cards.clear()
         except asyncio.CancelledError:
             logger.info(
                 "客户端取消流式对话",
@@ -242,9 +265,10 @@ class ChatService:
                 }
             yield ServerSentEvent(data=payload, event="error")
             return
-        # . 对话正常结束后刷新会话活跃时间（单点异常不影响已生成的回答）
+        # 对话正常结束后刷新会话活跃时间（单点异常不影响已生成的回答）
         try:
-            await self.repository.touch(user_id, request.thread_id)
+            auto_title = None if request.decision else build_auto_thread_title(request.message)
+            await self.repository.touch(user_id, request.thread_id, auto_title=auto_title)
             await self.session.commit()
         except Exception:
             await self.session.rollback()
