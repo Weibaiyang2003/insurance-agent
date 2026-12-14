@@ -7,11 +7,14 @@ import {
   PayCircleOutlined,
   SafetyCertificateOutlined,
 } from '@ant-design/icons';
-import { Alert, Button, Steps } from 'antd';
-import { useState } from 'react';
+import { Alert, Button, Steps, Tag } from 'antd';
+import { useEffect, useState } from 'react';
 
-import { ApiError, markPlanItemInsured } from './api';
-import type { AuthSession } from './types';
+import { ApiError, getProduct, markPlanItemInsured } from './api';
+import { formatCategoryLabel } from './categoryLabels';
+import { PremiumCalculator } from './PremiumCalculator';
+import { formatPremium, referencePremiumText, samePricingAnswers } from './pricing';
+import type { AuthSession, PremiumCalculateResponse, PricingAnswers, Product } from './types';
 
 interface ApplicationPageProps {
   session: AuthSession;
@@ -29,13 +32,41 @@ const APPLICATION_STEPS = [
 
 export function ApplicationPage({ session, onBack, onSessionExpired }: ApplicationPageProps) {
   const params = new URLSearchParams(window.location.search);
-  const productId = params.get('product_id');
+  const id = Number(params.get('product_id'));
+  const productId = Number.isSafeInteger(id) && id > 0 ? id : null;
   const planId = params.get('plan_id');
   const itemId = params.get('item_id');
   const [currentStep, setCurrentStep] = useState(0);
   const [paying, setPaying] = useState(false);
   const [paid, setPaid] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [product, setProduct] = useState<Product | null>(null);
+  const [productError, setProductError] = useState<string | null>(null);
+  const [answers, setAnswers] = useState<PricingAnswers>();
+  const [quoted, setQuoted] = useState<{
+    quote: PremiumCalculateResponse;
+    answers: PricingAnswers;
+    planLabel: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (productId === null) return;
+    const controller = new AbortController();
+    getProduct(productId, controller.signal)
+      .then((detail) => {
+        if (!controller.signal.aborted) setProduct(detail);
+      })
+      .catch((reason: unknown) => {
+        if (!controller.signal.aborted) {
+          setProductError(reason instanceof ApiError ? reason.message : '暂时无法加载产品详情');
+        }
+      });
+    return () => controller.abort();
+  }, [productId]);
+
+  const activeProduct = product?.id === productId ? product : null;
+  const activeQuote = quoted?.quote.product_id === productId ? quoted : null;
+  const quoteStale = activeQuote && answers && !samePricingAnswers(answers, activeQuote.answers);
 
   async function pay() {
     if (!planId || !itemId || paying || paid) return;
@@ -72,11 +103,21 @@ export function ApplicationPage({ session, onBack, onSessionExpired }: Applicati
 
       <main className="application-shell">
         <section className="application-header">
-          <div>
-            <span>当前产品</span>
-            <h1>{productId ? `产品 ID：${productId}` : '未选择产品'}</h1>
-            <p>投保以页面流程为主，顾问负责解释条款、填写项和注意事项。</p>
-          </div>
+          <span className="application-header__label">当前产品</span>
+          {activeProduct ? (
+            <>
+              <h1>{activeProduct.name}</h1>
+              <div className="application-product-meta">
+                <Tag color="cyan">{formatCategoryLabel(activeProduct.category)}</Tag>
+                <span>{activeProduct.insurer}</span>
+                <span>年缴参考保费 {referencePremiumText(activeProduct)}</span>
+              </div>
+            </>
+          ) : productId === null || productError ? (
+            <Alert type="error" showIcon message={productId === null ? '缺少有效的产品 ID' : productError} />
+          ) : (
+            <p role="status">正在加载产品详情…</p>
+          )}
         </section>
 
         <section className="application-flow">
@@ -92,7 +133,37 @@ export function ApplicationPage({ session, onBack, onSessionExpired }: Applicati
           ) : (
             <div className="application-step-body">
               <h2>{APPLICATION_STEPS[currentStep].title}</h2>
-              <p>演示版本暂不填写本步骤内容，点击按钮直接进入下一步。</p>
+              {currentStep === 0 && activeProduct ? (
+                <PremiumCalculator
+                  key={activeProduct.id}
+                  productId={activeProduct.id}
+                  accessToken={session.accessToken}
+                  initialAnswers={answers ?? activeQuote?.answers}
+                  initialQuote={activeQuote?.quote}
+                  initialQuotedAnswers={activeQuote?.answers}
+                  onAnswersChange={setAnswers}
+                  onQuoted={(quote, submitted, planLabel) => setQuoted({ quote, answers: submitted, planLabel })}
+                  onSessionExpired={onSessionExpired}
+                />
+              ) : currentStep === 0 ? null : isLastStep ? (
+                <>
+                  {activeQuote ? (
+                    <section className="pricing-summary" aria-label="本次模拟试算摘要">
+                      <h3>模拟试算摘要</h3>
+                      {quoteStale ? <Alert type="warning" showIcon message="参数已变更，请返回第一步重新试算" /> : null}
+                      <dl>
+                        <div><dt>保险产品</dt><dd>{activeProduct?.name ?? '当前产品'}</dd></div>
+                        <div><dt>保障计划</dt><dd>{activeQuote.planLabel}</dd></div>
+                        <div><dt>年缴保费</dt><dd><strong>¥{formatPremium(activeQuote.quote.annual_premium, 2)}</strong> / 年</dd></div>
+                        <div><dt>报价单号</dt><dd>{activeQuote.quote.quote_id}</dd></div>
+                      </dl>
+                    </section>
+                  ) : null}
+                  <p>本步骤为演示投保，试算金额仅供参考。</p>
+                </>
+              ) : (
+                <p>演示版本暂不填写本步骤内容，点击按钮直接进入下一步。</p>
+              )}
               {!planId || !itemId ? (
                 <Alert
                   showIcon

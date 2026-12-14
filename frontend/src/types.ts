@@ -7,12 +7,71 @@ export interface Product {
   category: InsuranceCategory;
   insurer: string;
   image_url: string | null;
-  description: string;
-  min_premium: number;
-  max_premium: number | null;
-  target_group: string;
+  description: string | null;
+  min_premium: number | string | null;
+  max_premium: number | string | null;
+  target_group: string | null;
   highlights: string[];
   status: string;
+}
+
+export interface PricingOption {
+  value: string | number;
+  label: string;
+  description?: string;
+}
+
+export interface PricingSchemaField {
+  key: string;
+  label: string;
+  type: string;
+  required?: boolean;
+  min?: number;
+  max?: number;
+  options_ref?: string;
+  options?: Array<PricingOption | string | number>;
+}
+
+export interface PricingSchemaDefinition {
+  title?: string;
+  fields: PricingSchemaField[];
+  plan_options?: PricingOption[];
+  rules?: unknown[];
+  [key: string]: unknown;
+}
+
+export interface PricingSchemaResponse {
+  product_id: number;
+  scenario: string;
+  schema_version: string;
+  schema: PricingSchemaDefinition;
+}
+
+export type PricingAnswers = Record<string, string | number>;
+
+export interface PremiumCalculateRequest {
+  product_id: number;
+  scenario?: string;
+  answers: PricingAnswers;
+}
+
+export interface PremiumBreakdownItem {
+  item: string;
+  name: string;
+  premium: string;
+  source: Record<string, unknown>;
+}
+
+export interface PremiumCalculateResponse {
+  quote_id: string;
+  product_id: number;
+  plan_code: string;
+  pricing_mode: string;
+  annual_premium: string;
+  payment_frequency: string;
+  breakdown: PremiumBreakdownItem[];
+  warnings: string[];
+  expires_at: string;
 }
 
 export interface UserSummary {

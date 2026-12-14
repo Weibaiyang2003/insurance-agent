@@ -80,6 +80,7 @@ export default function App() {
       onAuthenticated={authenticated}
       onLogout={logout}
       onConsult={() => navigate('/advisor')}
+      onSessionExpired={sessionExpired}
     />
   );
 }

@@ -5,6 +5,9 @@ import type {
   ChatThread,
   InsuranceCategory,
   PlanInterrupt,
+  PremiumCalculateRequest,
+  PremiumCalculateResponse,
+  PricingSchemaResponse,
   Product,
 } from './types';
 
@@ -14,6 +17,7 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    readonly code?: string,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -32,7 +36,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     const error = await response.json().catch(() => null);
     const detail = typeof error?.detail === 'string' ? error.detail : undefined;
-    throw new ApiError(error?.message ?? detail ?? '请求失败，请稍后重试', response.status);
+    throw new ApiError(error?.message ?? detail ?? '请求失败，请稍后重试', response.status, error?.code);
   }
   if (response.status === 204) {
     return undefined as T;
@@ -88,6 +92,34 @@ export function listProducts(
   }
   const query = params.toString();
   return request<Product[]>(`/products${query ? `?${query}` : ''}`, { signal });
+}
+
+export function getProduct(productId: number | string, signal?: AbortSignal): Promise<Product> {
+  return request<Product>(`/products/${encodeURIComponent(String(productId))}`, { signal });
+}
+
+export function getProductPricingSchema(
+  productId: number | string,
+  scenario = 'premium_by_coverage',
+  signal?: AbortSignal,
+): Promise<PricingSchemaResponse> {
+  const query = new URLSearchParams({ scenario });
+  return request<PricingSchemaResponse>(
+    `/products/${encodeURIComponent(String(productId))}/pricing-schema?${query}`,
+    { signal },
+  );
+}
+
+export function calculatePremium(
+  payload: PremiumCalculateRequest,
+  accessToken?: string | null,
+  signal?: AbortSignal,
+): Promise<PremiumCalculateResponse> {
+  const init = { method: 'POST', body: JSON.stringify(payload), signal };
+  const token = accessToken?.trim();
+  return token
+    ? authorizedRequest<PremiumCalculateResponse>('/premium/calculate', token, init)
+    : request<PremiumCalculateResponse>('/premium/calculate', init);
 }
 
 export function markPlanItemInsured(

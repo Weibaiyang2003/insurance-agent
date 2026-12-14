@@ -4,11 +4,13 @@ import {
   SafetyCertificateOutlined,
 } from '@ant-design/icons';
 import { Alert, Button, Empty, message, Modal, Segmented, Skeleton } from 'antd';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { listProducts } from './api';
+import { ApiError, getProduct, listProducts } from './api';
 import { AuthModal } from './AuthModal';
-import { CATEGORY_LABELS } from './categoryLabels';
+import { formatCategoryLabel } from './categoryLabels';
+import { PremiumCalculator } from './PremiumCalculator';
+import { referencePremiumText } from './pricing';
 import { ProductCard } from './ProductCard';
 import type { AuthSession, InsuranceCategory, Product } from './types';
 
@@ -28,6 +30,7 @@ interface HomePageProps {
   onAuthenticated: (session: AuthSession) => void;
   onLogout: () => Promise<void>;
   onConsult: () => void;
+  onSessionExpired: () => void;
 }
 
 export function HomePage({
@@ -36,6 +39,7 @@ export function HomePage({
   onAuthenticated,
   onLogout,
   onConsult,
+  onSessionExpired,
 }: HomePageProps) {
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [products, setProducts] = useState<Product[]>([]);
@@ -44,6 +48,9 @@ export function HomePage({
   const [authOpen, setAuthOpen] = useState(initialAuthOpen);
   const [consultAfterLogin, setConsultAfterLogin] = useState(initialAuthOpen);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [productDetail, setProductDetail] = useState<Product | null>(null);
+  const [detailError, setDetailError] = useState<string | null>(null);
+  const consultAfterDetail = useRef(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [loggingOut, setLoggingOut] = useState(false);
   const [messageApi, messageHolder] = message.useMessage();
@@ -63,6 +70,30 @@ export function HomePage({
       });
     return () => controller.abort();
   }, [category, reloadKey]);
+
+  const selectedId = selectedProduct?.id;
+  useEffect(() => {
+    if (selectedId === undefined) return;
+    const controller = new AbortController();
+    getProduct(selectedId, controller.signal)
+      .then((detail) => {
+        if (!controller.signal.aborted) setProductDetail(detail);
+      })
+      .catch((reason: unknown) => {
+        if (!controller.signal.aborted) {
+          setDetailError(reason instanceof ApiError ? reason.message : '网络连接失败');
+        }
+      });
+    return () => controller.abort();
+  }, [selectedId]);
+
+  const displayProduct = productDetail?.id === selectedId ? productDetail : selectedProduct;
+
+  function viewProduct(product: Product) {
+    setProductDetail(null);
+    setDetailError(null);
+    setSelectedProduct(product);
+  }
 
   function openAuth(continueToAdvisor = false) {
     setConsultAfterLogin(continueToAdvisor);
@@ -172,7 +203,7 @@ export function HomePage({
           ) : products.length ? (
             <div className="product-grid">
               {products.map((product) => (
-                <ProductCard key={product.id} product={product} onView={setSelectedProduct} />
+                <ProductCard key={product.id} product={product} onView={viewProduct} />
               ))}
             </div>
           ) : (
@@ -200,26 +231,52 @@ export function HomePage({
 
       <Modal
         open={selectedProduct !== null}
-        title={selectedProduct?.name}
+        title={displayProduct?.name}
+        className="product-detail-modal"
+        centered
         footer={[
           <Button key="close" onClick={() => setSelectedProduct(null)}>关闭</Button>,
-          <Button key="consult" type="primary" onClick={consult}>咨询顾问</Button>,
+          <Button key="consult" type="primary" onClick={() => {
+            consultAfterDetail.current = true;
+            setSelectedProduct(null);
+          }}>咨询顾问</Button>,
         ]}
+        afterClose={() => {
+          if (consultAfterDetail.current) {
+            consultAfterDetail.current = false;
+            consult();
+          }
+        }}
         onCancel={() => setSelectedProduct(null)}
-        width={620}
+        width={720}
       >
-        {selectedProduct ? (
-          <div className="product-detail">
-            <p>{selectedProduct.description}</p>
-            <dl>
-              <div><dt>承保公司</dt><dd>{selectedProduct.insurer}</dd></div>
-              <div><dt>保险类型</dt><dd>{CATEGORY_LABELS[selectedProduct.category]}</dd></div>
-              <div><dt>适合人群</dt><dd>{selectedProduct.target_group}</dd></div>
-              <div><dt>保费参考</dt><dd>¥{selectedProduct.min_premium.toLocaleString('zh-CN')} 起/年</dd></div>
-            </dl>
-            <h4>产品亮点</h4>
-            <ul>{selectedProduct.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
-          </div>
+        {selectedProduct && displayProduct ? (
+          <>
+            <div className="product-detail">
+              {detailError ? <Alert type="warning" showIcon message="暂时无法获取最新详情" description={detailError} /> : null}
+              {displayProduct.description ? <p>{displayProduct.description}</p> : null}
+              <dl>
+                <div><dt>承保公司</dt><dd>{displayProduct.insurer}</dd></div>
+                <div><dt>保险类型</dt><dd>{formatCategoryLabel(displayProduct.category)}</dd></div>
+                <div><dt>适合人群</dt><dd>{displayProduct.target_group ?? '暂无说明'}</dd></div>
+                <div><dt>条款名称</dt><dd>{displayProduct.clause_name}</dd></div>
+                <div><dt>保费参考</dt><dd>{referencePremiumText(displayProduct)}</dd></div>
+              </dl>
+              {displayProduct.highlights.length ? (
+                <>
+                  <h4>产品亮点</h4>
+                  <ul>{displayProduct.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
+                </>
+              ) : null}
+            </div>
+            <PremiumCalculator
+              key={selectedProduct.id}
+              productId={selectedProduct.id}
+              accessToken={session?.accessToken}
+              onSessionExpired={onSessionExpired}
+              compact
+            />
+          </>
         ) : null}
       </Modal>
     </div>

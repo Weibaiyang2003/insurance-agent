@@ -3,6 +3,7 @@ import { Button } from 'antd';
 import { useState } from 'react';
 
 import { CATEGORY_LABELS } from './categoryLabels';
+import { formatPremium } from './pricing';
 import type { Product } from './types';
 
 interface ProductCardProps {
@@ -12,6 +13,7 @@ interface ProductCardProps {
 
 export function ProductCard({ product, onView }: ProductCardProps) {
   const [imageFailed, setImageFailed] = useState(false);
+  const referencePremium = product.min_premium ?? product.max_premium;
 
   return (
     <article className="product-card">
@@ -38,7 +40,7 @@ export function ProductCard({ product, onView }: ProductCardProps) {
       </div>
       <div className="product-card__audience">
         <TeamOutlined />
-        <span>适合人群：{product.target_group}</span>
+        <span>适合人群：{product.target_group ?? '暂无说明'}</span>
       </div>
       <ul className="product-card__highlights">
         {product.highlights.slice(0, 3).map((highlight) => (
@@ -51,8 +53,14 @@ export function ProductCard({ product, onView }: ProductCardProps) {
       <div className="product-card__footer">
         <div>
           <span>年缴保费参考</span>
-          <strong>¥{product.min_premium.toLocaleString('zh-CN')}</strong>
-          <small>起</small>
+          {referencePremium === null ? (
+            <small>暂无参考</small>
+          ) : (
+            <>
+              <strong>¥{formatPremium(referencePremium)}</strong>
+              <small>{product.min_premium === null ? '以内' : '起'}</small>
+            </>
+          )}
         </div>
         <Button type="link" onClick={() => onView(product)}>
           查看详情 <RightOutlined />
