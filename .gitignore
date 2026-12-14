@@ -1,5 +1,5 @@
 # ============================================
-# 安心保项目 Git 忽略规则
+# 保险优选项目 Git 忽略规则
 # ============================================
 
 # --- 敏感配置与本地凭据 ---
@@ -25,6 +25,7 @@ __pycache__/
 .coverage
 htmlcov/
 .ipynb_checkpoints/
+pytest/
 
 # --- 前端 Node / Vite / TypeScript 产物 ---
 node_modules/
@@ -41,7 +42,7 @@ agent-service/notebooks/*
 # --- 条款与费率表数据 ---
 agent-service/data/processed/
 # 如不希望将 20 份条款/费率表 PDF（约 16.96 MB）随仓库提交，可取消下面一行注释：
-agent-service/data/raw/
+# agent-service/data/raw/
 
 # --- IDE / 系统文件 / 日志 ---
 .vscode/
