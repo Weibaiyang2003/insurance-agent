@@ -113,6 +113,14 @@ class AuthSettings(EnvSettings):
 
     cookie_secure:bool = Field(alias="AUTH_COOKIE_SECURE",default=False)
 
+class LangfuseSettings(EnvSettings):
+    enabled: bool = Field(alias="LANGFUSE_TRACING_ENABLED", default=False)
+    public_key: str | None = Field(alias="LANGFUSE_PUBLIC_KEY", default=None)
+    secret_key: SecretStr | None = Field(alias="LANGFUSE_SECRET_KEY", default=None)
+    base_url: str = Field(alias="LANGFUSE_BASE_URL", default="https://cloud.langfuse.com")
+    environment: str = Field(alias="LANGFUSE_TRACING_ENVIRONMENT", default="local-dev")
+    timeout: int = Field(alias="LANGFUSE_TIMEOUT", default=20)
+
 class Settings(BaseSettings):
     app: AppSettings = Field(default_factory=AppSettings)
     db: DatabaseSettings = Field(default_factory=DatabaseSettings)
@@ -120,6 +128,7 @@ class Settings(BaseSettings):
     logging: LoggingSettings = Field(default_factory=LoggingSettings)
     rag: RAGSettings = Field(default_factory=RAGSettings)
     auth: AuthSettings = Field(default_factory=AuthSettings)
+    langfuse: LangfuseSettings = Field(default_factory=LangfuseSettings)
 
 # 项目启动直接初始化
 settings = Settings()

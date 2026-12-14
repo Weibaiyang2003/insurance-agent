@@ -8,6 +8,7 @@ from app.core.config import settings
 from app.core.exceptions import ApplicationError
 from app.core.logging import configure_logging, get_logger
 from app.agents.orchestrator import init_insurance_agent
+from app.infra.tracing import close_tracing
 import uvicorn
 
 # 初始化日志系统
@@ -39,6 +40,8 @@ async def lifespan(app: FastAPI):
         yield
     finally:
         logger.info("应用关闭中... ")
+        # 4. 关闭追踪tracing
+        close_tracing()
         # 4.关闭rag
         await close_rag()
         # 5.关闭数据库连接池

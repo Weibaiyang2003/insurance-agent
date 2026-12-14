@@ -3,6 +3,7 @@ from langchain_core.messages import AIMessage,HumanMessage,ToolMessage
 from langgraph.graph.state import CompiledStateGraph
 from sqlalchemy.ext.asyncio import AsyncSession
 from uuid import uuid4
+from app.infra.tracing import get_langfuse_handler
 from app.common.clause_sources import (
     add_clause_sources_to_index,
     find_referenced_clause_sources,
@@ -189,11 +190,24 @@ class ChatService:
 
         # 4.调用Agent实现流式输出，并兜底运行时的异常情况
         try:
+            handler = get_langfuse_handler()
+            if handler is not None:
+                config = {
+                    **config,
+                    "run_name": "insurance-agent",
+                    "callbacks": [handler],
+                    "metadata": {
+                        **config.get("metadata", {}),
+                        "langfuse_session_id": str(request.thread_id),
+                        "langfuse_user_id": str(user_id),
+                    },
+                }
             stream = await self.agent.astream_events(
                 _input,
                 config,
                 version="v3"
             )
+            
 
             # 5.返回结果
             async with stream:
