@@ -90,6 +90,7 @@ flowchart LR
 │   │   ├── modules/         # 八个业务模块
 │   │   └── rag/             # 在线检索与离线入库组件
 │   ├── data/raw/            # 条款 PDF 与费率表
+│   ├── eval/                # 评测集、校验与消融脚本及报告
 │   └── scripts/             # 离线入库入口
 ├── frontend/
 │   └── src/                # 商城、顾问、投保及公共组件
@@ -220,7 +221,7 @@ npm run dev
 | --- | --- |
 | 应用 | `APP_NAME` 来自后端模板。修改前端地址时，同步调整 JSON 数组格式的 `APP_CORS_ORIGINS`。 |
 | 数据库 | `DB_*` 与 Compose 的 PostgreSQL 用户、数据库和宿主机端口对齐。首次运行前设置 `POSTGRES_PASSWORD` 和 `MINIO_ROOT_PASSWORD`。 |
-| 对话模型 | `LLM_API_KEY` 和 `CHAT_MODEL` 为必填。根据供应商配置 `LLM_PROVIDER` 和 `LLM_BASE_URL`。 |
+| 对话模型 | `LLM_API_KEY` 和 `CHAT_MODEL` 为必填。根据供应商配置 `LLM_PROVIDER` 和 `LLM_BASE_URL`；可选配置独立路由模型 `INTENT_MODEL` 与评测裁判模型 `JUDGE_MODEL`（缺省均回退到 `CHAT_MODEL`）。 |
 | 精排 | 填写 `RERANKER_BASE_URL`、`RERANKER_MODEL` 和 `RERANKER_API_KEY`。后端在基础地址追加 `/rerank`。 |
 | JWT | `JWT_SECRET` 为必填，使用独立的随机密钥。本机 HTTP 使用 `AUTH_COOKIE_SECURE=false`。 |
 
@@ -248,7 +249,62 @@ npm run dev
 
 
 
-## 8. 本地运维与后续规划
+## 8. 量化评测与消融实验
+
+项目在 `agent-service/eval/` 构建了一套与本地 PostgreSQL 产品及条款父块逐字锚定的 **Golden 评测体系（共 72 条用例）**，覆盖意图路由、条款 RAG 消融与防幻觉、以及多轮工作流 HITL 端到端链路。
+
+### 8.1 评测集构成
+
+| 维度 | 数据集 | 规模 | 覆盖重点与校验方式 |
+| --- | --- | --- | --- |
+| 意图路由 | [intent_routing.json](agent-service/eval/datasets/intent_routing.json)（v1.1） | 22 条 | 查本人保单 vs 投保前咨询、查待投保方案 vs 已购保单、隐式投诉转人工、多轮省略追问、情绪倾诉、寒暄规则防截胡与兜底 |
+| 条款 RAG 与防幻觉 | [rag_qa.json](agent-service/eval/datasets/rag_qa.json)（v2.0） | 40 条 | 30 条贴近真实口语/生活场景的条款问答（覆盖全部 12 款在售产品）+ 10 条库外/无试算模板/越界拒答；由 `verify_datasets.py` 回库逐字核验原文与前提 |
+| 多轮工作流编排 | [workflow_e2e.json](agent-service/eval/datasets/workflow_e2e.json)（v1.2） | 10 条（20 轮） | 方案追问、HITL 批准/拒绝降预算重算/拒绝取消、已投保项保护、两步保费试算、单/多保单理赔澄清与跨子图切换；每条用例使用独立临时用户并在结束后自动清理 |
+
+### 8.2 最新实测结论
+
+评测环境：主对话模型 `XingChenAGI/Xing4.1-Preview`、路由模型 `Qwen/Qwen3.5-9B`、独立裁判模型 `Qwen/Qwen3.5-27B`、向量模型 `qwen3-embedding:0.6b`、精排模型 `Qwen/Qwen3-Reranker-4B`。
+
+**1. 意图路由（[完整报告](agent-service/eval/reports/routing_eval_latest.md)）**
+
+- 意图准确率 **100.0%（22/22）**，寒暄规则判定 **100.0%**，Macro-F1 **1.0000**。
+- LLM 路由平均耗时 **1356.6 ms** / P95 **1726.5 ms**（相较主模型基线 94.4% / 2280.3 ms 提速约 41%）。
+
+**2. 条款 RAG 三路检索消融（30 条真实口语场景题，Top-5，[完整报告](agent-service/eval/reports/rag_eval_latest.md)）**
+
+| 检索模式 | Hit@1 | Hit@3 | Hit@5 | MRR@5 | 平均耗时 | P95 耗时 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `dense`（纯向量） | 46.7% | 76.7% | 86.7% | 0.6344 | 391.7 ms | 514.0 ms |
+| `hybrid_rrf`（双路 RRF） | 43.3% | 70.0% | 83.3% | 0.5800 | 451.0 ms | 558.3 ms |
+| `hybrid_rrf_rerank`（线上完整） | **90.0%** | **93.3%** | **93.3%** | **0.9167** | 965.6 ms | 2702.8 ms |
+
+- **精排核心收益**：在去术语化的真实口语场景下，单路小参数向量和无精排 RRF 的 Hit@1 均低于 50%；引入 `Qwen3-Reranker-4B` 精排后，**Hit@1 从 43.3% 跃升至 90.0%（+46.7pp）**，**MRR@5 从 0.5800 提升至 0.9167**。
+- **Agentic RAG 隐式改写收益**：2 条原话未出现“等待期”三字的纯口语题（`rag-wp-001`、`rag-wp-004`）在离线裸检索中未进 Top-5，但在端到端对话中 100% 通过——顾问模型在生成 `retrieve_insurance_clause` 工具参数时自动将“刚满 4 个月”“等满三个月”隐式改写为精准条款检索词。
+- **端到端生成与防幻觉（40 条，独立 27B 裁判）**：工具调用率 **100.0%**、引用标注率 **100.0%**、引用合法率 **100.0%（87/87）**、原子事实覆盖率 **98.9%**、忠实度 **96.7%**、防幻觉拒答率 **80.0%（8/10）**、综合通过率 **92.5%（37/40）**。
+
+**3. 端到端多轮工作流与工具编排（[完整报告](agent-service/eval/reports/workflow_eval_latest.md)）**
+
+- 剧本通过率 **100.0%（10/10）**，单轮断言通过率 **100.0%（20/20）**，单轮平均耗时 **11.7 s** / P95 **21.9 s**（修复 `save_insurance_plan` 的 `insured_profile` 参数示例后，方案保存二次校验重试归零），数据库零残留。
+
+### 8.3 复现评测命令
+
+确保 Docker 数据服务（PostgreSQL、Milvus）与本地 Ollama 已启动，在 `agent-service/` 目录下执行：
+
+```powershell
+# 1. 回库校验三份 Golden 数据集一致性
+uv run --frozen python -X utf8 -m eval.verify_datasets
+
+# 2. 运行意图路由评测
+uv run --frozen python -X utf8 -m eval.run_routing_eval
+
+# 3. 运行条款 RAG 三路消融与端到端引用忠实度评测（加 --retrieval-only 可仅跑检索消融）
+uv run --frozen python -X utf8 -m eval.run_rag_eval
+
+# 4. 运行端到端多轮工作流评测（加 --case-id <id> 可单条调试）
+uv run --frozen python -X utf8 -m eval.run_workflow_eval
+```
+
+## 9. 本地运维与后续规划
 
 ### 数据服务管理
 
@@ -264,5 +320,4 @@ docker compose --profile tools up -d attu
 
 ### 后续规划
 
-1. 前端接入 `/api/v1/auth/refresh` 无感续期，减少普通使用中的重复登录。
-2. 建立 RAG 与意图路由量化评测集，分别观察召回、引用准确率和路由命中率。
+1. 拆分前端顾问页消息流、引用抽屉与审批卡片组件，并将离线单测及数据集校验接入 CI。
