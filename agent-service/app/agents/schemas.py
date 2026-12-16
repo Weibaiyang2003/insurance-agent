@@ -19,7 +19,7 @@ Intent = Literal[
 
 class RouteResult(BaseModel):
     """意图识别结果"""
-    reason: str = Field(description="判断该意图的理由") 
+    reason: str = Field(description="20字以内简短说明判断该意图的理由")
     intent: Intent = Field(description="本轮消息应该进入的工作流")
 
 class InsuranceAgentState(TypedDict):

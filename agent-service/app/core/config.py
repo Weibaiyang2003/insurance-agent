@@ -63,12 +63,10 @@ class DatabaseSettings(EnvSettings):
 
 class LLMSettings(EnvSettings):
     """模型相关配置"""
-    api_key: str = Field(
-        validation_alias=AliasChoices("LLM_API_KEY", "API_KEY", "OPENAI_API_KEY", "DEEPSEEK_API_KEY")
-    )
-    chat_model: str = Field(
-        validation_alias=AliasChoices("CHAT_MODEL", "MODEL"),
-    )
+    api_key: str = Field(validation_alias=AliasChoices("LLM_API_KEY", "API_KEY", "OPENAI_API_KEY", "DEEPSEEK_API_KEY"))
+    chat_model: str = Field(validation_alias=AliasChoices("CHAT_MODEL", "MODEL"),)
+    intent_model: str = Field(validation_alias=AliasChoices("INTENT_MODEL", "CHAT_MODEL", "MODEL"))
+    judge_model: str = Field(validation_alias=AliasChoices("JUDGE_MODEL", "CHAT_MODEL", "MODEL"))
     provider: str = Field(alias="LLM_PROVIDER", default="openai")
     base_url: str | None = Field(alias="LLM_BASE_URL", default=None)
 

@@ -16,7 +16,7 @@ CLAIM_SYSTEM_PROMPT = """
 - 为具体保单提供指引时，若不知道保单UUID，先调用list_my_policies，再调用get_claim_guide。若多个保单符合条件，请用户确认。
 - 提供理赔指引时，附上 [下载理赔申请表](/api/v1/claim-guides/application-form)，并提醒“商城仅提供指引，实际理赔由承保公司受理”。
 - 涉及理赔责任、等待期或免责条款时，用保单对应的 product_id 调用 retrieve_insurance_clause。
-  在相应结论后原样保留工具返回的 [来源编号]，多条分别加方括号，禁止自造、缩写或重编。
+  在相应结论后原样附上工具返回的编号，仅使用 [C6-a1b2c3d4] 格式（多条分别加方括号），禁止自造、缩写或重编。
 """.strip()
 
 

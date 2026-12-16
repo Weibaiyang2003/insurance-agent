@@ -114,7 +114,7 @@ async def retrieve_insurance_clause(
 
     # 3.把查询到的ParentChunk变成字符串
     content = (
-        "以下是检索到的条款，回答时请保留对应的方括号引用编号：\n\n"
+        "以下是检索到的条款，引用时请原样使用如下方括号编号（如 [C2-a1b2c3d4]，严格按照这种格式来）：\n\n"
     )
     content += "\n\n".join(
         f"[{source['source_id']}] "
@@ -293,7 +293,7 @@ async def save_insurance_plan(plan_name:str,items:list[SavePlanItemInput],config
         plan_name: 方案名称。
         items: 方案产品列表，产品 ID 必须来自真实候选产品查询。
         summary: 方案摘要。
-        insured_profile: 被保人画像，例如年龄、职业和预算。
+        insured_profile: 被保人画像 JSON 对象（字典）。
     """
     # 1. 效验参数，读取真实产品并生成预览
     user_id = (config.get('configurable') or {}).get('user_id')

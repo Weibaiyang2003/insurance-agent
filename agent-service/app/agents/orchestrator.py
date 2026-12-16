@@ -12,11 +12,7 @@ from app.core.logging import get_logger
 
 logger = get_logger(__name__)
 
-def extract_recent_message(
-        messages:list[BaseMessage],
-        limit:int=2,
-        max_chars:int=300
-)->list[dict[str,str]]:
+def extract_recent_message(messages:list[BaseMessage],limit:int=2,max_chars:int=300)->list[dict[str,str]]:
     """ 提取本轮用户消息之前，最近的limit条有效对话（时间：old->new） """
     if limit<=0 or len(messages)<=1:
         return []
@@ -49,7 +45,7 @@ def extract_recent_message(
 # 1.1 意图识别节点
 async def route_node(state:InsuranceAgentState):
     # 获取上一轮的路由结果
-    previous_workflow = state.get('active_workflow') or "无"
+    previous_workflow = state.get('active_workflow') or ""
 
     # 计算生成本轮的路由结果
     messages = state['messages']
@@ -58,8 +54,6 @@ async def route_node(state:InsuranceAgentState):
     # 2. 准备context
     # 找到最近对话的消息---默认一轮
     recent_messages = extract_recent_message(messages)
-    if not recent_messages:
-        recent_messages = '无'
     context = f"上一轮的工作流（工作意图）：{previous_workflow}\n 最近历史对话的消息：{recent_messages}"
     
     # 路由结果

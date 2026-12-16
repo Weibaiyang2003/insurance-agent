@@ -23,6 +23,7 @@ intent只能从以下选项中选择：
 
 分类规则：
 - intent 必须与 reason 一致
+- reason 控制在 20 字以内
 - 查询本人已有保单归入 claim，查询投保前的产品或方案归入 recommendation_plan
 - 只有结合上下文仍无法理解用户表达、无法归入其它类别时才选择 fallback
 """.strip()
@@ -30,13 +31,14 @@ intent只能从以下选项中选择：
 class IntentRouter:
 
     def __init__(self):
-        # 初始化模型---在实际业务中可能会用一些参数较小的模型
+        # 初始化模型---在实际业务中用一些参数较小的模型
         model = init_chat_model(
-            settings.llm.chat_model,
+            settings.llm.intent_model,
             model_provider=settings.llm.provider,
             api_key=settings.llm.api_key,
             base_url=settings.llm.base_url,
-            extra_body={"enable_thinking": False}
+            temperature=0,  # 保持reason和intent的一致性
+            extra_body={"enable_thinking": False},
         )
         # 给模型绑定结构化输出，让模型按照要求输出路由结果
         self.route_model = model.with_structured_output(RouteResult).with_config({
