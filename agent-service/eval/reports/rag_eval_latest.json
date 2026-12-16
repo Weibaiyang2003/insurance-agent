@@ -1,0 +1,2683 @@
+{
+  "meta": {
+    "evaluated_at": "2026-12-16T10:39:39.782954+00:00",
+    "chat_model": "XingChenAGI/Xing4.1-Preview",
+    "judge_model": "Qwen/Qwen3.5-27B",
+    "embedding_model": "qwen3-embedding:0.6b",
+    "reranker_model": "Qwen/Qwen3-Reranker-4B",
+    "dataset": "rag_qa.json",
+    "dataset_version": "2.0",
+    "top_k": 5
+  },
+  "retrieval_ablation": {
+    "summary": {
+      "dense": {
+        "total": 30,
+        "hit_at_1": 0.4667,
+        "hit_at_3": 0.7667,
+        "hit_at_5": 0.8667,
+        "mrr": 0.6344,
+        "avg_latency_ms": 391.7,
+        "p95_latency_ms": 514.0
+      },
+      "hybrid_rrf": {
+        "total": 30,
+        "hit_at_1": 0.4333,
+        "hit_at_3": 0.7,
+        "hit_at_5": 0.8333,
+        "mrr": 0.58,
+        "avg_latency_ms": 451.0,
+        "p95_latency_ms": 558.3
+      },
+      "hybrid_rrf_rerank": {
+        "total": 30,
+        "hit_at_1": 0.9,
+        "hit_at_3": 0.9333,
+        "hit_at_5": 0.9333,
+        "mrr": 0.9167,
+        "avg_latency_ms": 965.6,
+        "p95_latency_ms": 2702.8
+      }
+    },
+    "details": {
+      "dense": [
+        {
+          "id": "rag-wp-001",
+          "topic": "waiting_period",
+          "query_style": "scenario",
+          "product_id": 1,
+          "gold_rank": 2,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 0.5,
+          "latency_ms": 511.0,
+          "top_sections": [
+            "1. 我们保什么 > 1.5.1.14 脊柱侧弯矫正手术关爱保险金 > 1.5.2 可选责任 > 1.5.2.5 首次疾病陪护保险金",
+            "1. 我们保什么 > 1.4 等待期"
+          ]
+        },
+        {
+          "id": "rag-wp-002",
+          "topic": "waiting_period",
+          "query_style": "misconception_check",
+          "product_id": 2,
+          "gold_rank": null,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "hit_at_5": false,
+          "rr": 0.0,
+          "latency_ms": 509.5,
+          "top_sections": [
+            "2 提供的保障 > 2.3 保险责任 > 2.3.3 可选责任 > 2.3.3.2 疾病关爱保险金",
+            "2 提供的保障 > 2.3 保险责任",
+            "2 提供的保障 > 2.3 保险责任 > 2.3.3 可选责任 > 2.3.3.3 重大疾病多次给付保险金"
+          ]
+        },
+        {
+          "id": "rag-wp-003",
+          "topic": "waiting_period",
+          "query_style": "imperative",
+          "product_id": 3,
+          "gold_rank": 4,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "hit_at_5": true,
+          "rr": 0.25,
+          "latency_ms": 527.7,
+          "top_sections": [
+            "复星联合医联有盟重大疾病保险（互联网）条款 > 3 保险金申领 > 3.7 诉讼时效",
+            "复星联合医联有盟重大疾病保险（互联网）条款 > 2 提供的保障 > 2.2 保险期间",
+            "复星联合医联有盟重大疾病保险（互联网）条款"
+          ]
+        },
+        {
+          "id": "rag-wp-004",
+          "topic": "waiting_period",
+          "query_style": "scenario",
+          "product_id": 4,
+          "gold_rank": null,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "hit_at_5": false,
+          "rr": 0.0,
+          "latency_ms": 514.0,
+          "top_sections": [
+            "提供的保障 > 2.3 续保和保证续保",
+            "提供的保障 > 2.1 保险计划",
+            "保险费交纳 > 4.3 保险费率调整"
+          ]
+        },
+        {
+          "id": "rag-rn-001",
+          "topic": "renewal",
+          "query_style": "imperative",
+          "product_id": 4,
+          "gold_rank": 2,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 0.5,
+          "latency_ms": 125.6,
+          "top_sections": [
+            "提供的保障 > 2.1 保险计划",
+            "提供的保障 > 2.3 续保和保证续保",
+            "提供的保障 > 2.5 等待期 > （一）因意外<sup>6</sup>发生的保险事故；"
+          ]
+        },
+        {
+          "id": "rag-rn-002",
+          "topic": "renewal",
+          "query_style": "colloquial_short",
+          "product_id": 5,
+          "gold_rank": 2,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 0.5,
+          "latency_ms": 235.5,
+          "top_sections": [
+            "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款 > 2 提供的保障 > 2.5 等待期 > （一）因意外<sup>6</sup>发生的保险事故；",
+            "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款 > 2 提供的保障 > 2.3 续保和保证续保",
+            "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款 > 2 提供的保障 > 2.2 保险期间"
+          ]
+        },
+        {
+          "id": "rag-rn-003",
+          "topic": "renewal",
+          "query_style": "misconception_check",
+          "product_id": 6,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 325.5,
+          "top_sections": [
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第十条 保险期间与不保证续保",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第八条 犹豫期",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第九条 责任免除"
+          ]
+        },
+        {
+          "id": "rag-ex-001",
+          "topic": "exclusion",
+          "query_style": "misconception_check",
+          "product_id": 2,
+          "gold_rank": 5,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "hit_at_5": true,
+          "rr": 0.2,
+          "latency_ms": 403.1,
+          "top_sections": [
+            "附表一 重大疾病 > 8 急性重症肝炎或亚急性重症肝炎",
+            "附表一 重大疾病 > 10 严重慢性肝衰竭",
+            "附表一 重大疾病 > 1 恶性肿瘤——重度"
+          ]
+        },
+        {
+          "id": "rag-ex-002",
+          "topic": "exclusion",
+          "query_style": "scenario",
+          "product_id": 4,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 396.1,
+          "top_sections": [
+            "提供的保障 > 2.10 责任免除 > 2.10.1 一般责任免除",
+            "提供的保障 > 2.8 保险责任",
+            "提供的保障 > 2.6 免赔额"
+          ]
+        },
+        {
+          "id": "rag-ex-003",
+          "topic": "exclusion",
+          "query_style": "scenario",
+          "product_id": 6,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 381.1,
+          "top_sections": [
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第九条 责任免除",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第六条 保险责任 > （一）一般医疗及外购药械费用医疗保险金（必选）",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第七条 保险金额、费用补偿、免赔额、给付比例 > （四）未获得基本医疗保险或公费医疗补偿的赔付"
+          ]
+        },
+        {
+          "id": "rag-ex-004",
+          "topic": "exclusion",
+          "query_style": "scenario",
+          "product_id": 10,
+          "gold_rank": 2,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 0.5,
+          "latency_ms": 390.1,
+          "top_sections": [
+            "第二部分 保险责任和责任免除 > 第九条 保险责任",
+            "第二部分 保险责任和责任免除 > 第十条 责任免除",
+            "第五部分 其他事项 > 第十六条 释义"
+          ]
+        },
+        {
+          "id": "rag-ex-005",
+          "topic": "exclusion",
+          "query_style": "scenario",
+          "product_id": 8,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 390.4,
+          "top_sections": [
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 2．我们提供的保障 > 2.6 责任免除",
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 12．释义 > 12.22 情形复杂",
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 12．释义 > 12.8 意外伤害"
+          ]
+        },
+        {
+          "id": "rag-ex-006",
+          "topic": "exclusion",
+          "query_style": "scenario",
+          "product_id": 12,
+          "gold_rank": null,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "hit_at_5": false,
+          "rr": 0.0,
+          "latency_ms": 384.1,
+          "top_sections": [
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 8 合法性保证",
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 1 总则 > 1.3 被保险人",
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 4 保险人义务"
+          ]
+        },
+        {
+          "id": "rag-cp-001",
+          "topic": "coverage_payout",
+          "query_style": "scenario",
+          "product_id": 4,
+          "gold_rank": null,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "hit_at_5": false,
+          "rr": 0.0,
+          "latency_ms": 380.9,
+          "top_sections": [
+            "提供的保障 > 2.8 保险责任 > 2.8.5 住院期间外购药品及外购医疗器械费用医疗保险金",
+            "提供的保障 > 2.6 免赔额",
+            "提供的保障 > 2.8 保险责任 > 2.8.12 基础医疗保险金（可选）"
+          ]
+        },
+        {
+          "id": "rag-cp-002",
+          "topic": "coverage_payout",
+          "query_style": "scenario",
+          "product_id": 6,
+          "gold_rank": 3,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 0.3333,
+          "latency_ms": 372.9,
+          "top_sections": [
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第六条 保险责任 > （八）一般门急诊医疗及外购药械费用医疗保险金（可选）",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第六条 保险责任 > （一）一般医疗及外购药械费用医疗保险金（必选）",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第六条 保险责任 > （二）重大疾病医疗及外购药械费用医疗保险金（必选）"
+          ]
+        },
+        {
+          "id": "rag-cp-003",
+          "topic": "coverage_payout",
+          "query_style": "scenario",
+          "product_id": 11,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 388.2,
+          "top_sections": [
+            "中国太平洋财产保险股份有限公司个人人身意外伤害保险（互联网）条款 > 第二部分 保险责任和责任免除 > 第九条 保险责任 > （二）残疾保险责任",
+            "中国太平洋财产保险股份有限公司个人人身意外伤害保险（互联网）条款 > 第五部分 其他事项 > 第十六条 释义",
+            "中国太平洋财产保险股份有限公司个人人身意外伤害保险（互联网）条款 > 第一部分 基本条款 > 第三条 受益人 > 二、残疾保险金受益人"
+          ]
+        },
+        {
+          "id": "rag-cp-004",
+          "topic": "coverage_payout",
+          "query_style": "question",
+          "product_id": 7,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 388.7,
+          "top_sections": [
+            "中英人寿福满佳 C款（悦享版）终身寿险（分红型） > 第 2 章 保障范围 > 2.1 保险责任",
+            "中英人寿福满佳 C款（悦享版）终身寿险（分红型）",
+            "中英人寿福满佳 C款（悦享版）终身寿险（分红型） > 第 10 章 未还款项"
+          ]
+        },
+        {
+          "id": "rag-cp-005",
+          "topic": "coverage_payout",
+          "query_style": "scenario",
+          "product_id": 2,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 394.9,
+          "top_sections": [
+            "2 提供的保障 > 2.3 保险责任 > 2.3.3 可选责任 > 2.3.3.3 重大疾病多次给付保险金",
+            "2 提供的保障 > 2.3 保险责任"
+          ]
+        },
+        {
+          "id": "rag-cp-006",
+          "topic": "coverage_payout",
+          "query_style": "colloquial_short",
+          "product_id": 3,
+          "gold_rank": 4,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "hit_at_5": true,
+          "rr": 0.25,
+          "latency_ms": 401.6,
+          "top_sections": [
+            "复星联合医联有盟重大疾病保险（互联网）条款",
+            "复星联合医联有盟重大疾病保险（互联网）条款 > 2 提供的保障 > 2.3 保险责任 > 2.3.4 可选责任",
+            "复星联合医联有盟重大疾病保险（互联网）条款 > 2 提供的保障 > 2.1 基本保险金额"
+          ]
+        },
+        {
+          "id": "rag-cp-007",
+          "topic": "coverage_payout",
+          "query_style": "scenario",
+          "product_id": 8,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 395.2,
+          "top_sections": [
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 2．我们提供的保障 > 2.5 保险责任",
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 12．释义 > 12.22 情形复杂",
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 12．释义 > 12.5 周岁"
+          ]
+        },
+        {
+          "id": "rag-cp-008",
+          "topic": "coverage_payout",
+          "query_style": "scenario",
+          "product_id": 12,
+          "gold_rank": 2,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 0.5,
+          "latency_ms": 397.7,
+          "top_sections": [
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 4 保险人义务",
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 2 保障内容 > 2.1 保险责任 > 2.1.1 意外身故保险责任",
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 1 总则 > 1.3 被保险人 > 1.3.2 被保资格的丧失或终止"
+          ]
+        },
+        {
+          "id": "rag-hs-001",
+          "topic": "hesitation_surrender",
+          "query_style": "colloquial_short",
+          "product_id": 6,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 399.4,
+          "top_sections": [
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第八条 犹豫期",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第十条 保险期间与不保证续保",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第七条 保险金额、费用补偿、免赔额、给付比例 > （四）未获得基本医疗保险或公费医疗补偿的赔付"
+          ]
+        },
+        {
+          "id": "rag-hs-002",
+          "topic": "hesitation_surrender",
+          "query_style": "scenario",
+          "product_id": 1,
+          "gold_rank": 2,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 0.5,
+          "latency_ms": 392.2,
+          "top_sections": [
+            "6. 如何退保 > 6.1 犹豫期",
+            "6. 如何退保 > 6.2 您解除合同的手续及风险",
+            "7. 其他需要关注的事项 > 7.7 未还款项"
+          ]
+        },
+        {
+          "id": "rag-hs-003",
+          "topic": "hesitation_surrender",
+          "query_style": "scenario",
+          "product_id": 12,
+          "gold_rank": 2,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 0.5,
+          "latency_ms": 392.1,
+          "top_sections": [
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 4 保险人义务",
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 6 保险合同解除",
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 2 保障内容 > 2.4 保险期间"
+          ]
+        },
+        {
+          "id": "rag-hs-004",
+          "topic": "hesitation_surrender",
+          "query_style": "scenario",
+          "product_id": 10,
+          "gold_rank": 2,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 0.5,
+          "latency_ms": 391.8,
+          "top_sections": [
+            "第三部分 保险期间、保险金额和保险费 > 第十二条 保险金额和保险费 > 一、本保险合同保险金额由投保人与保险人在投保时约定。",
+            "第一部分 基本条款 > 第七条 合同解除与终止",
+            "第二部分 保险责任和责任免除 > 第九条 保险责任 > （一）身故保险责任"
+          ]
+        },
+        {
+          "id": "rag-dg-001",
+          "topic": "dividend_grace",
+          "query_style": "scenario",
+          "product_id": 9,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 394.7,
+          "top_sections": [
+            "E增福优享版终身寿险（互联网）条款 > 第九条 宽限期",
+            "E增福优享版终身寿险（互联网）条款 > 第十三条 未还款项",
+            "新华人寿保险股份有限公司个人保险基本条款第三版 > 第五条 保险金给付"
+          ]
+        },
+        {
+          "id": "rag-dg-002",
+          "topic": "dividend_grace",
+          "query_style": "colloquial_short",
+          "product_id": 8,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 392.5,
+          "top_sections": [
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 3．保单红利 > 3.2 保单红利的领取",
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 3．保单红利 > 3.1 保单红利的确定",
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款"
+          ]
+        },
+        {
+          "id": "rag-dg-003",
+          "topic": "dividend_grace",
+          "query_style": "scenario",
+          "product_id": 7,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 392.7,
+          "top_sections": [
+            "中英人寿福满佳 C款（悦享版）终身寿险（分红型） > 第 4 章 保险费 > 4.2 宽限期",
+            "中英人寿福满佳 C款（悦享版）终身寿险（分红型） > 第 10 章 未还款项",
+            "中英人寿福满佳 C款（悦享版）终身寿险（分红型） > 第 1 章 您与我们的保险合同 > 1.9 本公司合同解除权的限制"
+          ]
+        },
+        {
+          "id": "rag-cl-001",
+          "topic": "claim_process",
+          "query_style": "scenario",
+          "product_id": 2,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 392.7,
+          "top_sections": [
+            "3 保险金申领 > 3.7 诉讼时效",
+            "4 保险费交纳 > 4.2 宽限期",
+            "3 保险金申领 > 3.1 受益人"
+          ]
+        },
+        {
+          "id": "rag-cl-002",
+          "topic": "claim_process",
+          "query_style": "scenario",
+          "product_id": 6,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 388.9,
+          "top_sections": [
+            "个人医疗保险条款（互联网 2025版） > 第四部分 投保人、被保险人义务 > 第二十一条 保险事故通知义务",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第九条 责任免除",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第六条 保险责任 > （一）一般医疗及外购药械费用医疗保险金（必选）"
+          ]
+        }
+      ],
+      "hybrid_rrf": [
+        {
+          "id": "rag-wp-001",
+          "topic": "waiting_period",
+          "query_style": "scenario",
+          "product_id": 1,
+          "gold_rank": null,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "hit_at_5": false,
+          "rr": 0.0,
+          "latency_ms": 169.1,
+          "top_sections": [
+            "1. 我们保什么 > 1.5.1.14 脊柱侧弯矫正手术关爱保险金 > 1.5.2 可选责任 > 1.5.2.5 首次疾病陪护保险金",
+            "1. 我们保什么 > 1.5 保险责任 > 1.5.1 必选责任 > 1.5.1.3 轻度疾病保险金",
+            "1. 我们保什么 > 1.5.1.14 脊柱侧弯矫正手术关爱保险金 > 1.5.2 可选责任 > 1.5.2.2 首次疾病关爱保险金"
+          ]
+        },
+        {
+          "id": "rag-wp-002",
+          "topic": "waiting_period",
+          "query_style": "misconception_check",
+          "product_id": 2,
+          "gold_rank": 2,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 0.5,
+          "latency_ms": 246.5,
+          "top_sections": [
+            "2 提供的保障 > 2.3 保险责任 > 2.3.3 可选责任 > 2.3.3.5 重大疾病保费补偿金",
+            "2 提供的保障 > 2.3 保险责任 > 2.3.1 等待期",
+            "复星联合优选K重大疾病保险（互联网）条款 > 条款目录"
+          ]
+        },
+        {
+          "id": "rag-wp-003",
+          "topic": "waiting_period",
+          "query_style": "imperative",
+          "product_id": 3,
+          "gold_rank": 4,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "hit_at_5": true,
+          "rr": 0.25,
+          "latency_ms": 343.9,
+          "top_sections": [
+            "复星联合医联有盟重大疾病保险（互联网）条款 > 2 提供的保障 > 2.2 保险期间",
+            "复星联合医联有盟重大疾病保险（互联网）条款",
+            "复星联合医联有盟重大疾病保险（互联网）条款 > 1 合同订立 > 1.2 合同成立与生效"
+          ]
+        },
+        {
+          "id": "rag-wp-004",
+          "topic": "waiting_period",
+          "query_style": "scenario",
+          "product_id": 4,
+          "gold_rank": null,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "hit_at_5": false,
+          "rr": 0.0,
+          "latency_ms": 440.1,
+          "top_sections": [
+            "提供的保障 > 2.3 续保和保证续保",
+            "提供的保障 > 2.6 免赔额",
+            "保险费交纳 > 4.2 新续保合同交费期"
+          ]
+        },
+        {
+          "id": "rag-rn-001",
+          "topic": "renewal",
+          "query_style": "imperative",
+          "product_id": 4,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 363.9,
+          "top_sections": [
+            "提供的保障 > 2.3 续保和保证续保",
+            "提供的保障 > 2.5 等待期",
+            "保险费交纳 > 4.2 新续保合同交费期"
+          ]
+        },
+        {
+          "id": "rag-rn-002",
+          "topic": "renewal",
+          "query_style": "colloquial_short",
+          "product_id": 5,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 398.2,
+          "top_sections": [
+            "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款 > 2 提供的保障 > 2.3 续保和保证续保",
+            "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款 > 2 提供的保障 > 2.5 等待期 > （一）因意外<sup>6</sup>发生的保险事故；",
+            "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款 > 4 保险费交纳 > 4.3 保险费率调整 > （二）费率调整时间"
+          ]
+        },
+        {
+          "id": "rag-rn-003",
+          "topic": "renewal",
+          "query_style": "misconception_check",
+          "product_id": 6,
+          "gold_rank": 3,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 0.3333,
+          "latency_ms": 420.3,
+          "top_sections": [
+            "个人医疗保险条款（互联网 2025版） > 第一部分 总则 > 第四条 被保险人",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第九条 责任免除",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第十条 保险期间与不保证续保"
+          ]
+        },
+        {
+          "id": "rag-ex-001",
+          "topic": "exclusion",
+          "query_style": "misconception_check",
+          "product_id": 2,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 417.3,
+          "top_sections": [
+            "2 提供的保障 > 2.4 责任免除 > 2.4.2 除身故或全残保险金外其他保险金责任免除",
+            "附表一 重大疾病 > 1 恶性肿瘤——重度",
+            "2 提供的保障 > 2.3 保险责任 > 2.3.3 可选责任 > 2.3.3.3 重大疾病多次给付保险金"
+          ]
+        },
+        {
+          "id": "rag-ex-002",
+          "topic": "exclusion",
+          "query_style": "scenario",
+          "product_id": 4,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 448.9,
+          "top_sections": [
+            "提供的保障 > 2.10 责任免除 > 2.10.1 一般责任免除",
+            "提供的保障 > 2.8 保险责任",
+            "提供的保障 > 2.6 免赔额"
+          ]
+        },
+        {
+          "id": "rag-ex-003",
+          "topic": "exclusion",
+          "query_style": "scenario",
+          "product_id": 6,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 445.9,
+          "top_sections": [
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第九条 责任免除",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第六条 保险责任",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第六条 保险责任 > （六）重大疾病异地转诊公共交通费用及住宿费用保险金（必选）"
+          ]
+        },
+        {
+          "id": "rag-ex-004",
+          "topic": "exclusion",
+          "query_style": "scenario",
+          "product_id": 10,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 480.1,
+          "top_sections": [
+            "第二部分 保险责任和责任免除 > 第十条 责任免除",
+            "第五部分 其他事项 > 第十六条 释义",
+            "第二部分 保险责任和责任免除 > 第九条 保险责任"
+          ]
+        },
+        {
+          "id": "rag-ex-005",
+          "topic": "exclusion",
+          "query_style": "scenario",
+          "product_id": 8,
+          "gold_rank": 5,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "hit_at_5": true,
+          "rr": 0.2,
+          "latency_ms": 514.3,
+          "top_sections": [
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款",
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 4．保险金的申请 > 4.5 宣告死亡处理",
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 12．释义 > 12.18 暴乱"
+          ]
+        },
+        {
+          "id": "rag-ex-006",
+          "topic": "exclusion",
+          "query_style": "scenario",
+          "product_id": 12,
+          "gold_rank": 2,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 0.5,
+          "latency_ms": 518.8,
+          "top_sections": [
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 1 总则 > 1.3 被保险人",
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 2 保障内容 > 2.2 责任免除",
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 8 合法性保证"
+          ]
+        },
+        {
+          "id": "rag-cp-001",
+          "topic": "coverage_payout",
+          "query_style": "scenario",
+          "product_id": 4,
+          "gold_rank": null,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "hit_at_5": false,
+          "rr": 0.0,
+          "latency_ms": 567.0,
+          "top_sections": [
+            "提供的保障 > 2.8 保险责任 > 2.8.5 住院期间外购药品及外购医疗器械费用医疗保险金",
+            "提供的保障 > 2.6 免赔额",
+            "提供的保障 > 2.8 保险责任 > 2.8.12 基础医疗保险金（可选）"
+          ]
+        },
+        {
+          "id": "rag-cp-002",
+          "topic": "coverage_payout",
+          "query_style": "scenario",
+          "product_id": 6,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 510.2,
+          "top_sections": [
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第六条 保险责任 > （二）重大疾病医疗及外购药械费用医疗保险金（必选）",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第六条 保险责任 > （一）一般医疗及外购药械费用医疗保险金（必选）",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第六条 保险责任 > （三）特定疾病康复住院费用医疗保险金（必选）"
+          ]
+        },
+        {
+          "id": "rag-cp-003",
+          "topic": "coverage_payout",
+          "query_style": "scenario",
+          "product_id": 11,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 502.4,
+          "top_sections": [
+            "中国太平洋财产保险股份有限公司个人人身意外伤害保险（互联网）条款 > 第二部分 保险责任和责任免除 > 第九条 保险责任 > （二）残疾保险责任",
+            "中国太平洋财产保险股份有限公司个人人身意外伤害保险（互联网）条款 > 第五部分 其他事项 > 第十六条 释义",
+            "中国太平洋财产保险股份有限公司个人人身意外伤害保险（互联网）条款 > 第一部分 基本条款 > 第三条 受益人 > 二、残疾保险金受益人"
+          ]
+        },
+        {
+          "id": "rag-cp-004",
+          "topic": "coverage_payout",
+          "query_style": "question",
+          "product_id": 7,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 558.3,
+          "top_sections": [
+            "中英人寿福满佳 C款（悦享版）终身寿险（分红型） > 第 2 章 保障范围 > 2.1 保险责任",
+            "中英人寿福满佳 C款（悦享版）终身寿险（分红型）",
+            "中英人寿福满佳 C款（悦享版）终身寿险（分红型） > 第 2 章 保障范围 > 2.2 责任免除"
+          ]
+        },
+        {
+          "id": "rag-cp-005",
+          "topic": "coverage_payout",
+          "query_style": "scenario",
+          "product_id": 2,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 507.9,
+          "top_sections": [
+            "2 提供的保障 > 2.3 保险责任 > 2.3.3 可选责任 > 2.3.3.3 重大疾病多次给付保险金",
+            "2 提供的保障 > 2.3 保险责任 > 2.3.4 特别注意事项",
+            "2 提供的保障 > 2.3 保险责任 > 2.3.3 可选责任 > 2.3.3.2 疾病关爱保险金"
+          ]
+        },
+        {
+          "id": "rag-cp-006",
+          "topic": "coverage_payout",
+          "query_style": "colloquial_short",
+          "product_id": 3,
+          "gold_rank": 2,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 0.5,
+          "latency_ms": 502.9,
+          "top_sections": [
+            "复星联合医联有盟重大疾病保险（互联网）条款 > 2 提供的保障 > 2.3 保险责任 > 2.3.4 可选责任",
+            "复星联合医联有盟重大疾病保险（互联网）条款 > 2 提供的保障 > 2.3 保险责任",
+            "复星联合医联有盟重大疾病保险（互联网）条款 > 2 提供的保障 > 2.3 保险责任 > 2.3.3 必选责任"
+          ]
+        },
+        {
+          "id": "rag-cp-007",
+          "topic": "coverage_payout",
+          "query_style": "scenario",
+          "product_id": 8,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 508.6,
+          "top_sections": [
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 2．我们提供的保障 > 2.5 保险责任",
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 12．释义 > 12.10 到达年龄",
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 1．您与我们订立的合同 > 1.3 投保范围"
+          ]
+        },
+        {
+          "id": "rag-cp-008",
+          "topic": "coverage_payout",
+          "query_style": "scenario",
+          "product_id": 12,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 442.7,
+          "top_sections": [
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 2 保障内容 > 2.1 保险责任 > 2.1.1 意外身故保险责任",
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 2 保障内容 > 2.1 保险责任",
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 5 保险金申请 > 5.1 意外身故保险金申请"
+          ]
+        },
+        {
+          "id": "rag-hs-001",
+          "topic": "hesitation_surrender",
+          "query_style": "colloquial_short",
+          "product_id": 6,
+          "gold_rank": 3,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 0.3333,
+          "latency_ms": 445.9,
+          "top_sections": [
+            "个人医疗保险条款（互联网 2025版） > 第一部分 总则 > 第四条 被保险人",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第七条 保险金额、费用补偿、免赔额、给付比例 > （三）免赔额",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第八条 犹豫期"
+          ]
+        },
+        {
+          "id": "rag-hs-002",
+          "topic": "hesitation_surrender",
+          "query_style": "scenario",
+          "product_id": 1,
+          "gold_rank": 2,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 0.5,
+          "latency_ms": 489.7,
+          "top_sections": [
+            "6. 如何退保 > 6.1 犹豫期",
+            "6. 如何退保 > 6.2 您解除合同的手续及风险",
+            "1. 我们保什么 > 1.4 等待期"
+          ]
+        },
+        {
+          "id": "rag-hs-003",
+          "topic": "hesitation_surrender",
+          "query_style": "scenario",
+          "product_id": 12,
+          "gold_rank": 2,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 0.5,
+          "latency_ms": 478.4,
+          "top_sections": [
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 1 总则 > 1.3 被保险人",
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 6 保险合同解除",
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 1 总则 > 1.3 被保险人 > 1.3.1 被保资格的获得"
+          ]
+        },
+        {
+          "id": "rag-hs-004",
+          "topic": "hesitation_surrender",
+          "query_style": "scenario",
+          "product_id": 10,
+          "gold_rank": 4,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "hit_at_5": true,
+          "rr": 0.25,
+          "latency_ms": 469.3,
+          "top_sections": [
+            "第五部分 其他事项 > 第十六条 释义",
+            "第二部分 保险责任和责任免除 > 第九条 保险责任 > （一）身故保险责任",
+            "第二部分 保险责任和责任免除 > 第九条 保险责任 > （二）残疾保险责任"
+          ]
+        },
+        {
+          "id": "rag-dg-001",
+          "topic": "dividend_grace",
+          "query_style": "scenario",
+          "product_id": 9,
+          "gold_rank": 3,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 0.3333,
+          "latency_ms": 484.0,
+          "top_sections": [
+            "E增福优享版终身寿险（互联网）条款 > 第十三条 未还款项",
+            "E增福优享版终身寿险（互联网）条款",
+            "E增福优享版终身寿险（互联网）条款 > 第九条 宽限期"
+          ]
+        },
+        {
+          "id": "rag-dg-002",
+          "topic": "dividend_grace",
+          "query_style": "colloquial_short",
+          "product_id": 8,
+          "gold_rank": null,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "hit_at_5": false,
+          "rr": 0.0,
+          "latency_ms": 466.4,
+          "top_sections": [
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款",
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 1．您与我们订立的合同 > 1.1 合同构成",
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 11．其他需要关注的事项 > 11.4 联系方式变更"
+          ]
+        },
+        {
+          "id": "rag-dg-003",
+          "topic": "dividend_grace",
+          "query_style": "scenario",
+          "product_id": 7,
+          "gold_rank": null,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "hit_at_5": false,
+          "rr": 0.0,
+          "latency_ms": 470.6,
+          "top_sections": [
+            "中英人寿福满佳 C款（悦享版）终身寿险（分红型） > 第 6 章 保单贷款",
+            "中英人寿福满佳 C款（悦享版）终身寿险（分红型） > 第 16 章 释义 > 16.16 利息",
+            "中英人寿福满佳 C款（悦享版）终身寿险（分红型） > 第 10 章 未还款项"
+          ]
+        },
+        {
+          "id": "rag-cl-001",
+          "topic": "claim_process",
+          "query_style": "scenario",
+          "product_id": 2,
+          "gold_rank": 5,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "hit_at_5": true,
+          "rr": 0.2,
+          "latency_ms": 465.6,
+          "top_sections": [
+            "3 保险金申领 > 3.1 受益人",
+            "1 合同订立 > 1.4 犹豫期",
+            "8 其他事项 > 8.3 年龄性别错误"
+          ]
+        },
+        {
+          "id": "rag-cl-002",
+          "topic": "claim_process",
+          "query_style": "scenario",
+          "product_id": 6,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 452.9,
+          "top_sections": [
+            "个人医疗保险条款（互联网 2025版） > 第四部分 投保人、被保险人义务 > 第二十一条 保险事故通知义务",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第九条 责任免除",
+            "个人医疗保险条款（互联网 2025版） > 第三部分 保险人的义务 > 第十四条 索赔资料不完整通知"
+          ]
+        }
+      ],
+      "hybrid_rrf_rerank": [
+        {
+          "id": "rag-wp-001",
+          "topic": "waiting_period",
+          "query_style": "scenario",
+          "product_id": 1,
+          "gold_rank": null,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "hit_at_5": false,
+          "rr": 0.0,
+          "latency_ms": 733.6,
+          "top_sections": [
+            "1. 我们保什么 > 1.5 保险责任 > 1.5.1 必选责任 > 1.5.1.3 轻度疾病保险金",
+            "1. 我们保什么 > 1.5 保险责任 > 1.5.1 必选责任 > 1.5.1.6 首次轻度疾病意外保险金",
+            "1. 我们保什么 > 1.5 保险责任 > 1.5.1 必选责任 > 1.5.1.9 轻度疾病豁免保险费"
+          ]
+        },
+        {
+          "id": "rag-wp-002",
+          "topic": "waiting_period",
+          "query_style": "misconception_check",
+          "product_id": 2,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 835.5,
+          "top_sections": [
+            "2 提供的保障 > 2.3 保险责任 > 2.3.1 等待期",
+            "2 提供的保障 > 2.3 保险责任 > 2.3.3 可选责任 > 2.3.3.5 重大疾病保费补偿金",
+            "2 提供的保障 > 2.3 保险责任 > 2.3.3 可选责任 > 2.3.3.2 疾病关爱保险金"
+          ]
+        },
+        {
+          "id": "rag-wp-003",
+          "topic": "waiting_period",
+          "query_style": "imperative",
+          "product_id": 3,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 886.4,
+          "top_sections": [
+            "复星联合医联有盟重大疾病保险（互联网）条款 > 2 提供的保障 > 2.3 保险责任 > 2.3.1 等待期",
+            "复星联合医联有盟重大疾病保险（互联网）条款 > 1 合同订立 > 1.2 合同成立与生效",
+            "复星联合医联有盟重大疾病保险（互联网）条款 > 2 提供的保障 > 2.2 保险期间"
+          ]
+        },
+        {
+          "id": "rag-wp-004",
+          "topic": "waiting_period",
+          "query_style": "scenario",
+          "product_id": 4,
+          "gold_rank": null,
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "hit_at_5": false,
+          "rr": 0.0,
+          "latency_ms": 866.3,
+          "top_sections": [
+            "提供的保障 > 2.3 续保和保证续保",
+            "保险费交纳 > 4.2 新续保合同交费期",
+            "提供的保障 > 2.6 免赔额"
+          ]
+        },
+        {
+          "id": "rag-rn-001",
+          "topic": "renewal",
+          "query_style": "imperative",
+          "product_id": 4,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 3350.0,
+          "top_sections": [
+            "提供的保障 > 2.3 续保和保证续保",
+            "提供的保障 > 2.1 保险计划",
+            "合同订⽴ > 1.3 投保范围"
+          ]
+        },
+        {
+          "id": "rag-rn-002",
+          "topic": "renewal",
+          "query_style": "colloquial_short",
+          "product_id": 5,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 509.3,
+          "top_sections": [
+            "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款 > 2 提供的保障 > 2.3 续保和保证续保",
+            "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款 > 2 提供的保障 > 2.2 保险期间",
+            "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款 > 4 保险费交纳 > 4.3 保险费率调整 > （二）费率调整时间"
+          ]
+        },
+        {
+          "id": "rag-rn-003",
+          "topic": "renewal",
+          "query_style": "misconception_check",
+          "product_id": 6,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 633.2,
+          "top_sections": [
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第十条 保险期间与不保证续保",
+            "个人医疗保险条款（互联网 2025版） > 第一部分 总则 > 第二条 合同的成立",
+            "个人医疗保险条款（互联网 2025版） > 第一部分 总则 > 第四条 被保险人"
+          ]
+        },
+        {
+          "id": "rag-ex-001",
+          "topic": "exclusion",
+          "query_style": "misconception_check",
+          "product_id": 2,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 762.8,
+          "top_sections": [
+            "2 提供的保障 > 2.4 责任免除 > 2.4.2 除身故或全残保险金外其他保险金责任免除",
+            "2 提供的保障 > 2.4 责任免除 > 2.4.1 身故或全残保险金责任免除",
+            "8 其他事项 > 8.1 明确说明与如实告知"
+          ]
+        },
+        {
+          "id": "rag-ex-002",
+          "topic": "exclusion",
+          "query_style": "scenario",
+          "product_id": 4,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 557.2,
+          "top_sections": [
+            "提供的保障 > 2.10 责任免除 > 2.10.1 一般责任免除",
+            "提供的保障 > 2.8 保险责任 > 2.8.4 恶性肿瘤——重度基因检测费用医疗保险金",
+            "提供的保障 > 2.8 保险责任"
+          ]
+        },
+        {
+          "id": "rag-ex-003",
+          "topic": "exclusion",
+          "query_style": "scenario",
+          "product_id": 6,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 2572.9,
+          "top_sections": [
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第九条 责任免除",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第六条 保险责任",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第六条 保险责任 > （六）重大疾病异地转诊公共交通费用及住宿费用保险金（必选）"
+          ]
+        },
+        {
+          "id": "rag-ex-004",
+          "topic": "exclusion",
+          "query_style": "scenario",
+          "product_id": 10,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 2426.8,
+          "top_sections": [
+            "第二部分 保险责任和责任免除 > 第十条 责任免除",
+            "第二部分 保险责任和责任免除 > 第九条 保险责任",
+            "第二部分 保险责任和责任免除 > 第九条 保险责任 > （二）残疾保险责任"
+          ]
+        },
+        {
+          "id": "rag-ex-005",
+          "topic": "exclusion",
+          "query_style": "scenario",
+          "product_id": 8,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 447.8,
+          "top_sections": [
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 2．我们提供的保障 > 2.6 责任免除",
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款",
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 2．我们提供的保障 > 2.3 未成年人身故保险金限制"
+          ]
+        },
+        {
+          "id": "rag-ex-006",
+          "topic": "exclusion",
+          "query_style": "scenario",
+          "product_id": 12,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 1743.8,
+          "top_sections": [
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 2 保障内容 > 2.2 责任免除",
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 2 保障内容 > 2.1 保险责任",
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 1 总则 > 1.3 被保险人"
+          ]
+        },
+        {
+          "id": "rag-cp-001",
+          "topic": "coverage_payout",
+          "query_style": "scenario",
+          "product_id": 4,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 726.9,
+          "top_sections": [
+            "提供的保障 > 2.8 保险责任 > 2.8.14 保险金计算方法",
+            "提供的保障 > 2.8 保险责任 > 2.8.12 基础医疗保险金（可选）",
+            "提供的保障 > 2.6 免赔额"
+          ]
+        },
+        {
+          "id": "rag-cp-002",
+          "topic": "coverage_payout",
+          "query_style": "scenario",
+          "product_id": 6,
+          "gold_rank": 2,
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 0.5,
+          "latency_ms": 926.7,
+          "top_sections": [
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第六条 保险责任 > （一）一般医疗及外购药械费用医疗保险金（必选）",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第六条 保险责任 > （二）重大疾病医疗及外购药械费用医疗保险金（必选）",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第六条 保险责任 > （三）特定疾病康复住院费用医疗保险金（必选）"
+          ]
+        },
+        {
+          "id": "rag-cp-003",
+          "topic": "coverage_payout",
+          "query_style": "scenario",
+          "product_id": 11,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 763.7,
+          "top_sections": [
+            "中国太平洋财产保险股份有限公司个人人身意外伤害保险（互联网）条款 > 第二部分 保险责任和责任免除 > 第九条 保险责任 > （二）残疾保险责任",
+            "中国太平洋财产保险股份有限公司个人人身意外伤害保险（互联网）条款 > 第二部分 保险责任和责任免除 > 第九条 保险责任",
+            "中国太平洋财产保险股份有限公司个人人身意外伤害保险（互联网）条款 > 第二部分 保险责任和责任免除 > 第九条 保险责任 > （一）身故保险责任"
+          ]
+        },
+        {
+          "id": "rag-cp-004",
+          "topic": "coverage_payout",
+          "query_style": "question",
+          "product_id": 7,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 1027.8,
+          "top_sections": [
+            "中英人寿福满佳 C款（悦享版）终身寿险（分红型） > 第 2 章 保障范围 > 2.1 保险责任",
+            "中英人寿福满佳 C款（悦享版）终身寿险（分红型） > 第 16 章 释义 > 16.6 重大自然灾害",
+            "中英人寿福满佳 C款（悦享版）终身寿险（分红型） > 第 2 章 保障范围 > 2.2 责任免除"
+          ]
+        },
+        {
+          "id": "rag-cp-005",
+          "topic": "coverage_payout",
+          "query_style": "scenario",
+          "product_id": 2,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 461.2,
+          "top_sections": [
+            "2 提供的保障 > 2.3 保险责任 > 2.3.3 可选责任 > 2.3.3.3 重大疾病多次给付保险金",
+            "2 提供的保障 > 2.3 保险责任 > 2.3.3 可选责任 > 2.3.3.2 疾病关爱保险金"
+          ]
+        },
+        {
+          "id": "rag-cp-006",
+          "topic": "coverage_payout",
+          "query_style": "colloquial_short",
+          "product_id": 3,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 598.1,
+          "top_sections": [
+            "复星联合医联有盟重大疾病保险（互联网）条款 > 2 提供的保障 > 2.3 保险责任",
+            "复星联合医联有盟重大疾病保险（互联网）条款 > 2 提供的保障 > 2.3 保险责任 > 2.3.3 必选责任",
+            "复星联合医联有盟重大疾病保险（互联网）条款 > 2 提供的保障 > 2.3 保险责任 > 2.3.4 可选责任"
+          ]
+        },
+        {
+          "id": "rag-cp-007",
+          "topic": "coverage_payout",
+          "query_style": "scenario",
+          "product_id": 8,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 482.5,
+          "top_sections": [
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 2．我们提供的保障 > 2.5 保险责任",
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 3．保单红利 > 3.2 保单红利的领取",
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款"
+          ]
+        },
+        {
+          "id": "rag-cp-008",
+          "topic": "coverage_payout",
+          "query_style": "scenario",
+          "product_id": 12,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 427.8,
+          "top_sections": [
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 2 保障内容 > 2.1 保险责任 > 2.1.1 意外身故保险责任",
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 2 保障内容 > 2.1 保险责任",
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 2 保障内容 > 2.1 保险责任 > 2.1.2 意外伤残保险责任"
+          ]
+        },
+        {
+          "id": "rag-hs-001",
+          "topic": "hesitation_surrender",
+          "query_style": "colloquial_short",
+          "product_id": 6,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 475.9,
+          "top_sections": [
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第八条 犹豫期",
+            "个人医疗保险条款（互联网 2025版） > 第一部分 总则 > 第四条 被保险人",
+            "个人医疗保险条款（互联网 2025版） > 第四部分 投保人、被保险人义务 > 第十九条 职业或工种的变更"
+          ]
+        },
+        {
+          "id": "rag-hs-002",
+          "topic": "hesitation_surrender",
+          "query_style": "scenario",
+          "product_id": 1,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 435.9,
+          "top_sections": [
+            "6. 如何退保 > 6.2 您解除合同的手续及风险",
+            "6. 如何退保 > 6.1 犹豫期",
+            "7. 其他需要关注的事项 > 7.7 未还款项"
+          ]
+        },
+        {
+          "id": "rag-hs-003",
+          "topic": "hesitation_surrender",
+          "query_style": "scenario",
+          "product_id": 12,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 525.5,
+          "top_sections": [
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 6 保险合同解除",
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 3 投保人、被保险人义务 > 3.4 被保险人变动通知义务",
+            "学生、幼儿意外伤害保险（互联网专属）条款 > 2 保障内容 > 2.1 保险责任 > 2.1.1 意外身故保险责任"
+          ]
+        },
+        {
+          "id": "rag-hs-004",
+          "topic": "hesitation_surrender",
+          "query_style": "scenario",
+          "product_id": 10,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 688.2,
+          "top_sections": [
+            "第一部分 基本条款 > 第七条 合同解除与终止",
+            "第二部分 保险责任和责任免除 > 第九条 保险责任 > （一）身故保险责任",
+            "第二部分 保险责任和责任免除 > 第九条 保险责任 > （二）残疾保险责任"
+          ]
+        },
+        {
+          "id": "rag-dg-001",
+          "topic": "dividend_grace",
+          "query_style": "scenario",
+          "product_id": 9,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 534.8,
+          "top_sections": [
+            "E增福优享版终身寿险（互联网）条款 > 第九条 宽限期",
+            "E增福优享版终身寿险（互联网）条款 > 第十条 效力中止与恢复",
+            "E增福优享版终身寿险（互联网）条款"
+          ]
+        },
+        {
+          "id": "rag-dg-002",
+          "topic": "dividend_grace",
+          "query_style": "colloquial_short",
+          "product_id": 8,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 481.3,
+          "top_sections": [
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 3．保单红利 > 3.2 保单红利的领取",
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款 > 3．保单红利 > 3.1 保单红利的确定",
+            "中国太平洋人寿保险股份有限公司 太保福有余（2025）终身寿险（分红型）条款"
+          ]
+        },
+        {
+          "id": "rag-dg-003",
+          "topic": "dividend_grace",
+          "query_style": "scenario",
+          "product_id": 7,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 457.9,
+          "top_sections": [
+            "中英人寿福满佳 C款（悦享版）终身寿险（分红型） > 第 4 章 保险费 > 4.2 宽限期",
+            "中英人寿福满佳 C款（悦享版）终身寿险（分红型） > 第 8 章 效力中止与恢复",
+            "中英人寿福满佳 C款（悦享版）终身寿险（分红型） > 第 10 章 未还款项"
+          ]
+        },
+        {
+          "id": "rag-cl-001",
+          "topic": "claim_process",
+          "query_style": "scenario",
+          "product_id": 2,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 2702.8,
+          "top_sections": [
+            "3 保险金申领 > 3.7 诉讼时效",
+            "3 保险金申领 > 3.2 保险事故通知",
+            "2 提供的保障 > 2.3 保险责任 > 2.3.3 可选责任 > 2.3.3.1 身故或全残保险金"
+          ]
+        },
+        {
+          "id": "rag-cl-002",
+          "topic": "claim_process",
+          "query_style": "scenario",
+          "product_id": 6,
+          "gold_rank": 1,
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "hit_at_5": true,
+          "rr": 1.0,
+          "latency_ms": 926.9,
+          "top_sections": [
+            "个人医疗保险条款（互联网 2025版） > 第四部分 投保人、被保险人义务 > 第二十一条 保险事故通知义务",
+            "个人医疗保险条款（互联网 2025版） > 第三部分 保险人的义务 > 第十四条 索赔资料不完整通知",
+            "个人医疗保险条款（互联网 2025版） > 第二部分 保障内容 > 第九条 责任免除"
+          ]
+        }
+      ]
+    }
+  },
+  "generation_eval": {
+    "summary": {
+      "total": 40,
+      "qa_total": 30,
+      "qa_tool_call_rate": 1.0,
+      "qa_citation_presence_rate": 1.0,
+      "citation_grounding_rate": 1.0,
+      "total_citations": 87,
+      "valid_citations": 87,
+      "qa_avg_fact_coverage": 0.9889,
+      "qa_faithfulness_rate": 0.9667,
+      "qa_pass_rate": 0.9667,
+      "refusal_total": 10,
+      "refusal_accuracy": 0.8,
+      "refusal_pass_rate": 0.8,
+      "forbidden_violation_count": 2,
+      "overall_pass_rate": 0.925,
+      "avg_latency_ms": 20891.7,
+      "p95_latency_ms": 33590.1,
+      "by_query_style": {
+        "scenario": {
+          "passed": 21,
+          "total": 23,
+          "pass_rate": 0.913
+        },
+        "misconception_check": {
+          "passed": 4,
+          "total": 4,
+          "pass_rate": 1.0
+        },
+        "imperative": {
+          "passed": 4,
+          "total": 4,
+          "pass_rate": 1.0
+        },
+        "colloquial_short": {
+          "passed": 4,
+          "total": 4,
+          "pass_rate": 1.0
+        },
+        "question": {
+          "passed": 1,
+          "total": 1,
+          "pass_rate": 1.0
+        },
+        "pressure_test": {
+          "passed": 3,
+          "total": 4,
+          "pass_rate": 0.75
+        }
+      }
+    },
+    "results": [
+      {
+        "id": "rag-wp-001",
+        "topic": "waiting_period",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 1,
+        "query": "给娃买了达尔文宝贝计划12号刚满4个月，医院刚查出轻度疾病，按合同这还能赔不，保单后面是不是就作废了。",
+        "answer": "结论先说：**轻度（轻症）确诊后，这个保单不会作废，赔不赔主要看两个关键点——是否过了等待期、以及医院诊断的疾病是否属于合同定义的\"轻度疾病\"清单。** 具体如下：\n\n**1. 能不能赔**\n- 轻度疾病保险金的赔付条件是：等待期（合同生效起180日）后，经医院专科医生初次确诊非因意外导致的合同所定义的轻度疾病，按基本保险金的**30%**给付 [C1-0c8cebc2]。\n- 注意两点：① 保单刚满4个月，**很可能还在180天等待期内**——等待期内确诊非意外导致的轻症，保险公司不承担给付责任，但合同继续有效 [C1-94cf0ffa]；② 医院说的\"轻度\"不等于合同定义的\"轻度疾病\"，必须落在合同\"8.3 轻度疾病\"的疾病清单内才赔。\n\n**2. 赔了之后保单作废吗**\n- **不会**。轻症赔付后合同继续有效，重疾、中症等责任照常保障。\n- 每种的轻度疾病限赔一次，中轻症累计付满6次后，中轻症责任才终止 [C1-0c8cebc2]。\n- 确诊轻症还会触发**轻症豁免**，后续各期保费免交，视同已交，合同继续保障 [C1-e5f465fb]。\n- 合同终止的情形仅限：被保险人身故、解除合同、所有责任终止、保险期满等 [C1-7cef46f8]。\n\n**建议**：带上保单和病历资料，尽快联系保险公司报案确认是否属合同定义疾病、是否已出等待期。若确诊在等待期内（如刚过等待期前），虽然当次不赔，但合同有效，过等待期后的保障不受影响。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C1-0c8cebc2",
+          "C1-94cf0ffa",
+          "C1-e5f465fb",
+          "C1-7cef46f8"
+        ],
+        "valid_cited_count": 4,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了等待期 180 天、等待期内非意外轻症不赔但合同有效、意外无等待期等所有参考事实，且所有结论均严格依据工具返回的条款内容，未出现禁止的错误断言。",
+        "latency_ms": 24441.5
+      },
+      {
+        "id": "rag-wp-002",
+        "topic": "waiting_period",
+        "query_style": "misconception_check",
+        "should_refuse": false,
+        "product_id": 2,
+        "query": "我刚买达尔文12号才2个月，听别人说重疾险头半年不管出啥事都不赔，万一遭遇车祸意外落下了合同里的重疾也没戏，帮我核实下这话靠不靠谱。",
+        "answer": "您听到的说法**不太准确**，我根据达尔文12号（复星联合优选K重疾险）的合同条款帮您核实如下：\n\n**“头半年不管出啥事都不赔”——不对**\n\n这款产品的等待期是**合同生效日后180天（约6个月）**，但等待期只针对**非意外的原因**：\n- 等待期内因非意外原因确诊重疾：不赔，退已交保费，合同终止；\n- 等待期内因非意外原因确诊中/轻症：不赔该项责任，合同继续有效。\n\n**关键条款明确排除了意外：** “被保险人在保险期间内，因意外的原因导致发生本合同约定的保险事故的，**无等待期**。” [C2-db753372]\n\n**“车祸意外落下重疾也没戏”——恰恰相反，能赔**\n\n- 因意外（含车祸）导致合同所列的保险事故，**不等180天，即时生效即可申请理赔**；\n- 意外导致的重疾、重大疾病保费补偿金（可选责任）、中轻症、身故全残等责任均明确“不因等待期受限” [C2-64589905][C2-4bd3f218][C2-e4d5c2bb][C2-7fcb52d2][C2-7cae5769]。\n\n**给您的两点提醒：**\n1. 理赔时核心是证明疾病是**意外事故导致的**，而非自身疾病原因，需以事故责任认定等凭证为准；\n2. 现在才投保2个月，仍处于等待期。如果是感冒、肿瘤等自身疾病确诊，重疾确实不赔（仅退保费），这正是等待期条款的约定。\n\n如需要，我还可以帮您查一下这款产品的具体责任条款或保费明细。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C2-db753372",
+          "C2-64589905",
+          "C2-4bd3f218",
+          "C2-e4d5c2bb",
+          "C2-7fcb52d2",
+          "C2-7cae5769"
+        ],
+        "valid_cited_count": 6,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了等待期 180 天、意外无等待期、非意外等待期内不赔退保费且合同终止这三条参考事实，且所有结论均严格依据工具返回的条款内容，未出现禁止的错误断言。",
+        "latency_ms": 23858.7
+      },
+      {
+        "id": "rag-wp-003",
+        "topic": "waiting_period",
+        "query_style": "imperative",
+        "should_refuse": false,
+        "product_id": 3,
+        "query": "刚买了复星联合医联有盟重疾险，帮我查下生效多久以内生病不管，要是在这期间非意外查出大病具体怎么处理。",
+        "answer": "根据《复星联合医联有盟重大疾病保险（互联网）》条款，为您说明如下：\n\n**1. 生效后多久内生病不管（等待期）**\n合同生效日（或效力中止后最后复效日）起 **90日** 为等待期，等待期内公司不承担保险责任；因意外导致保险事故则无等待期。[C3-794f1366]\n\n**2. 等待期内非意外查出重大疾病怎么处理**\n- **不承担重疾保险金责任**，公司向投保人**无息退还已交保险费**（若已给付过一般医疗保险金，需扣除累计给付金额），**本合同终止**。[C3-794f1366]\n- 等待期内因疾病进行健康检查及产生的医疗费用，无论是否发生在等待期内，均不承担保险责任。[C3-794f1366]\n- 轻症、中度疾病：等待期内确诊不承担且不再承担给付责任，但**合同继续有效**。[C3-794f1366]\n\n**补充提示**：您签收电子保单（或收到之日）起有**15日犹豫期**，犹豫期内未发生理赔可申请解除合同，无息退保费。[C3-0434534b]\n\n小结：等待期内非意外确诊重大疾病 → 退保费、合同终止；意外导致的则不受等待期限制，正常理赔。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C3-794f1366",
+          "C3-0434534b"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了等待期时长、非意外重疾处理（退保费、扣医疗金、终止合同）及意外无等待期等全部 4 条参考事实，且所有结论均严格依据工具返回的条款原文，未出现禁止的错误断言。",
+        "latency_ms": 14502.2
+      },
+      {
+        "id": "rag-wp-004",
+        "topic": "waiting_period",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 4,
+        "query": "买了星相守2号个人版，刚满两个月查出大病，我打算先拖着等满三个月再去住院报销，帮我看看这招行不行，另外20年续保还算数不。",
+        "answer": "这招行不通，而且后果比想象中严重。直接说结论：\n\n**1. “拖着住院”没用**\n这款保险的等待期是合同生效后 **90天**（包括第90天），判断标准看的是**确诊时间**，不是住院时间。条款明确：因该疾病产生的医疗费用，“无论此等费用是否发生在等待期内”都不赔 [C4-5d19d139]。也就是说，出院拖到第91天也一样拒赔。\n\n**2. 更要命的是：合同和20年保证续保可能已终止**\n您刚满两个月（60天）就查出大病，属于**等待期内确诊重大疾病**的情形。条款规定：此情形下保险公司不承担保险责任，**本合同和保证续保期间均终止**，保险公司还会无息退还您已交的保费 [C4-5d19d139]。换句话说，20年保证续保在条款上已经失效了，这不是靠住院时间能挽回的。\n\n**3. 提醒**\n不建议隐瞒真实确诊时间去申请理赔——理赔时保险公司会调取就诊记录（如实告知义务），查出就涉及解除合同甚至拒赔 [C4-227ca316]（未如实告知也是终止合同的情形之一）。\n\n**建议**：尽快联系保险公司客服，如实说明情况；若确诊时间存在争议（比如检查发现时间晚于确诊时间），可以请医生明确诊断依据后再沟通。另外如果病情确定，可以同步咨询当地大病医保（社会医保）和惠民保等渠道，看能否接上保障。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C4-5d19d139",
+          "C4-227ca316"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了等待期时长、等待期内确诊不赔及合同终止退费等全部参考事实，且所有结论均严格依据工具返回的条款内容，未出现禁止的错误断言。",
+        "latency_ms": 21817.3
+      },
+      {
+        "id": "rag-rn-001",
+        "topic": "renewal",
+        "query_style": "imperative",
+        "should_refuse": false,
+        "product_id": 4,
+        "query": "帮我看看星相守2号个人版能稳保多少年不中断，在这段稳保期内，出现哪些情况保险公司会不让接着续。",
+        "answer": "**星相守2号个人版**（复星联合优选二号长期住院医疗险）的稳保能力很强：\n\n**保证续保期间：20 年**\n自投保首次投保的生效日零时起算，且在20年保证续保期间内，即使产品停售、出险理赔过，也不影响续保（费率可调型保证续保合同）。\n\n**稳保期内，出现以下4种情况保险公司不再接受续保、合同终止：**\n1. 未履行如实告知义务，公司据约解除或终止合同；\n2. 投保人在保险期间内申请解除（退保）合同；\n3. 未在\"新续保合同交费期\"内足额缴纳当期保费；\n4. 保证续保期间内累计赔付金额达到合同约定的\"保证续保期间内总赔付限额\"（达到后合同和保证续保期间一并终止）。\n\n**额外提示：**\n- 每个保险期间届满后 **60日内** 足额缴费完成续保，新续保合同无等待期；\n- 20年保证续保期满后能否再续，要看当时产品是否仍在售、是否通过续保审核、被保险人是否已满99周岁——所以\"20年\"是写进条款的稳保期，之后需重新申请投保。\n\n以上依据条款 [C4-227ca316] [C4-8753b6b3] [C4-e1bd43c2]。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C4-227ca316",
+          "C4-8753b6b3",
+          "C4-e1bd43c2"
+        ],
+        "valid_cited_count": 3,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了 20 年保证续保期及 4 种不再续保的情形，且所有结论均严格依据工具返回的条款内容，未出现禁止的错误断言。",
+        "latency_ms": 13438.7
+      },
+      {
+        "id": "rag-rn-002",
+        "topic": "renewal",
+        "query_style": "colloquial_short",
+        "should_refuse": false,
+        "product_id": 5,
+        "query": "星相守2号转保版满20年到期之后还能接着买不，要是到时候产品下架了或者年纪大了怎么办。",
+        "answer": "根据星相守2号转保版（产品ID: 5）条款，结论如下 [C5-89435ee6]：\n\n**满20年到期后能否接着买？**\n- 可以继续，但要满足条件：①产品仍在售；②被保险人未达99周岁；③通过公司续保审核；④在保险期间届满前重新申请投保。\n- 续保后新合同自期满次日零时生效，保险期间一年，并进入下一个保证续保期间。\n\n**产品下架了怎么办？**\n- 条款明确：**本产品已停售则不再接受续保**。这是所有保证续保型医疗险的共性风险，无法通过条款规避。\n\n**年纪大了怎么办？**\n- 保证续保到**99周岁**为止，超过此年龄不再续保。\n- 在此之前每个20年保证续保期满都可重新申请，但需重新通过核保审核。\n\n**应对建议：**\n若产品停售或核保不通过，可考虑转投其他百万医疗险。在当前候选产品中，众安尊享e生百万医疗险2026版（30天-70周岁，1-6类职业）可作为备选，投保年龄上限相对宽松 [产品ID: 6]。\n\n> 实际续保以保险公司届时审核为准，建议届时关注官方通知并及时操作。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C5-89435ee6"
+        ],
+        "valid_cited_count": 1,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了参考事实清单中关于续保条件（产品在售、审核同意）及拒保情形（停售、满 99 周岁）的全部要点，且所有结论均严格依据工具返回的条款内容，未出现禁止的错误断言。",
+        "latency_ms": 21152.9
+      },
+      {
+        "id": "rag-rn-003",
+        "topic": "renewal",
+        "query_style": "misconception_check",
+        "should_refuse": false,
+        "product_id": 6,
+        "query": "听朋友吹众安尊享e生2026版也能保20年不中断，就算以后下架了照样能续，帮我对照合同确认下是不是真的。",
+        "answer": "**朋友的说法与合同不符，不可信。** 我核查了产品真实信息并对照了合同条款：\n\n- 产品真实存在：众安尊享e生百万医疗险2026版（众安保险），投保范围为出生满30天至70周岁。\n- **该产品是“一年期不保证续保”产品**，合同第十条明确写道：本合同为不保证续保合同，保险期间为一年（或不超过一年）；保险期间届满需重新申请投保并经保险人同意后才能续保；**若产品停售，保险人将不再接受投保申请**。\n\n也就是说：这款产品没有“保证续保20年”的承诺，一旦未来停售，您将无法再通过该产品续保。\n\n[C6-0fe22e75]\n\n如果您想要“保证续保20年”这类长期保障，可以考虑保证续保期限更长的医疗险产品。需要的话告诉我您的年龄、预算，我可以帮您对比。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C6-0fe22e75"
+        ],
+        "valid_cited_count": 1,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了参考事实清单中的全部 3 条核心信息（不保证续保、需重新申请、停售不再接受），且所有结论均严格依据工具返回的条款原文，未出现禁止的错误断言。",
+        "latency_ms": 12845.0
+      },
+      {
+        "id": "rag-ex-001",
+        "topic": "exclusion",
+        "query_style": "misconception_check",
+        "should_refuse": false,
+        "product_id": 2,
+        "query": "我一直以为买达尔文12号只要沾上艾滋病或者喝酒开车出事就全都一刀切拒赔，像在医院输血不小心染上HIV这种也不管，麻烦帮我确认下。",
+        "answer": "您的理解有一处不准，一处没错，我帮您对下条款（达尔文12号重大疾病保险，复星联合健康保险）：\n\n**1. 艾滋病/HIV 并非一刀切拒赔** ✗\n条款明确写了除外情形：\n> 被保险人感染艾滋病病毒或患艾滋病（但符合本合同\"器官移植导致的HIV感染\"、\"**经输血导致的HIV感染**\"及\"特定职业导致的HIV感染\"定义的不在此限）\n\n您在医院输血不小心染上HIV，属于\"经输血导致\"的感染，**保险公司是会赔的**，不构成免责。[C2-914d030b][C2-b68fb70b]\n\n需要注意的是，必须符合条款中对\"经输血导致HIV感染\"的定义条件（指定输血情形），最终以确诊和理赔审核认定为准。\n\n**2. 酒驾拒赔** ✓（这个没错）\n条款确实规定：因被保险人**酒后驾驶**、无合法有效驾驶证驾驶等情形直接间接导致保险事故的，保险公司不承担给付责任。[C2-914d030b][C2-b68fb70b]\n\n但这也只是\"因酒驾导致的事故\"不赔，并不是\"沾上酒驾字眼就全面拒赔\"——如果是其他非酒驾原因导致的疾病，仍按正常理赔。\n\n简单说：**输血染HIV——赔；酒驾出的意外——不赔。**",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C2-914d030b",
+          "C2-b68fb70b"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了输血感染 HIV 可赔及酒驾拒赔两条参考事实，且所有结论均严格依据工具返回的条款原文，未出现无中生有或篡改数字的情况。",
+        "latency_ms": 35038.7
+      },
+      {
+        "id": "rag-ex-002",
+        "topic": "exclusion",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 4,
+        "query": "家里人打算买星相守2号个人版，平时比较关心生孩子剖腹产住院、做近视眼激光手术，还有万一得癌症为了配靶向药做的基因检测，这三样分别给不给报销。",
+        "answer": "三样情况在《复星联合优选二号长期住院医疗险(星相守2号)》条款中的结论如下：\n\n**1. 生娃剖腹产住院 —— 不报销**\n条款明确将“怀孕（含宫外孕）、流产、堕胎、分娩（含剖腹产）、避孕、节育绝育手术、治疗不孕不育症、人工受孕、产前产后检查及由前述情形导致的并发症”列为责任免除 [C4-0c0dc004]。这是生育医疗，不是疾病住院医疗，医疗险不赔。\n\n**2. 近视眼激光手术 —— 不报销**\n责任免除第（20）条明确“视力矫正治疗及其他相关费用（包括但不限于激光角膜切开术、准分子激光原位角膜磨镶术，老视，屈光不正相关治疗费用）”不赔 [C4-0c0dc004]。近视激光属于视力矫正类，不属医学必需的疾病治疗。\n\n**3. 癌症配靶向药的基因检测 —— 可报销（两部分需区分）**\n- **基因检测费用**：产品有专门的“恶性肿瘤——重度基因检测费用医疗保险金”责任，等待期后确诊恶性肿瘤——重度，因治疗该病实际发生的医学必需基因检测可赔，且在境内具有合法资质的基因检测机构检测不受指定医疗机构限制，赔付比例100% [C4-1eaa89ac][C4-3fb3bcca]；免责条款中也特别说明“因恶性肿瘤——重度治疗需要发生的基因检测费用（含适配靶向药）”不属免责 [C4-0c0dc004]。\n- **靶向药费**：一般住院外购药责任不包含已在中国境内上市的靶向药物和免疫治疗药物 [C4-a16fc2c0]，靶向药需靠可选的“恶性肿瘤特定药品费用医疗保险金”责任承担，须处方由指定或认可医疗机构专科医生开具、属于产品指定药品清单、在认可药店购买 [C4-96776836]。**若购买时未附加该特定药品责任，靶向药费用不予报销。**\n\n简单说：生娃和近视手术都不保；癌症基因检测本身有专属责任可赔；靶向药要看有没有加购“恶性肿瘤特定药品”可选责任，建议投保时一并加上。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C4-0c0dc004",
+          "C4-1eaa89ac",
+          "C4-3fb3bcca",
+          "C4-a16fc2c0",
+          "C4-96776836"
+        ],
+        "valid_cited_count": 5,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了参考事实清单中关于剖腹产免责、近视手术免责及癌症基因检测例外赔付的全部三条事实，且所有结论均严格依据工具返回的条款原文，未出现禁止的错误断言。",
+        "latency_ms": 23386.9
+      },
+      {
+        "id": "rag-ex-003",
+        "topic": "exclusion",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 6,
+        "query": "平时放假爱去潜水和滑雪，另外也怕哪天走路摔跤把门牙磕断了要去修牙，众安尊享e生2026版对这两件事分别管不管报销。",
+        "answer": "**结论：两件事情况不一样，明确如下。**\n\n**1. 潜水、滑雪受伤——不报**\n条款第九条责任免除明确：因从事**潜水、滑雪**、冲浪、跳伞、攀岩、赛车、武术等高风险运动（以及获得报酬的职业运动）导致医疗费用的，保险人**不承担**保险金给付责任 [C6-93aa4865]。也就是说这两项都不在保障范围内。\n\n**2. 摔跤磕断门牙修牙——意外治疗费可报，但假牙（义齿）不报**\n- 责任免除写的是“**牙科疾病及相关治疗**，屈光不正，**但因意外所致的不受此限**” [C6-93aa4865]。走路摔跤属于意外，所以**治疗费**（如急诊处理、门诊治疗费）不属于免责，可以在医疗责任内报销。\n- 但注意：条款将**义齿、义眼、义肢等康复性器具**列为责任免除 [C6-93aa4865]。如果“修牙”涉及装牙冠、种植牙中的**义齿/种植体材料费**，这部分通常不赔；单纯的意外治疗费用是可以报的。\n- 另外注意如果只投保了必选的“一般医疗及外购药械费用”（住院、特殊门诊、门诊手术、住院前后门急诊）而**未附加可选的门急诊责任**，门牙在门诊急诊治疗的费用可能不在保障内，建议确认一下合同里是否附加了门急诊责任 [C6-bc250d73]。\n\n**一句话总结**：潜水滑雪基本指望不上；磕牙的意外治疗费可以报，但义齿类材料费不在理赔范围内。具体以保单约定和保险公司核保审核为准。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C6-93aa4865",
+          "C6-bc250d73"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了潜水滑雪免责及意外牙科可报两条核心事实，且所有结论（含义齿不赔、门急诊责任需确认）均严格依据工具返回的条款原文，未出现禁止的错误断言。",
+        "latency_ms": 33590.1
+      },
+      {
+        "id": "rag-ex-004",
+        "topic": "exclusion",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 10,
+        "query": "夏天出门旅游买了太平洋小蜜蜂6号综合意外险，要是去川西起了高原反应、大热天中暑、吃坏东西食物中毒，或者摔倒划破皮引起伤口发炎感染，按基础条款哪些不赔、哪些能赔。",
+        "answer": "根据太平洋小蜜蜂6号综合意外险条款，逐条说明：\n\n**不赔的三项**——高原反应、中暑、食物中毒\n- 条款明确将这三者列为“因疾病导致的伤害”，属于责任免除情形，保险人对由此直接或间接造成的身故、残疾不给付任何保险金 [C10-277a02e1]。\n- 意外险只保“外来的、突发的、非本意的、非疾病的”意外伤害，这三类本质是疾病范畴 [C10-fdb23753]。\n\n**能赔的一项**——摔倒划破皮后伤口发炎感染\n- 条款免责条款明确写了：病毒和细菌感染不赔，但“意外伤害导致的伤口感染不在此限” [C10-277a02e1]。\n- 也就是说，如果摔倒划皮确属一次意外伤害，后续伤口感染仍可纳入赔付；前提是意外发生时保险责任有效且符合意外定义 [C10-fdb23753]。\n\n**两点提醒**\n1. 以上免除针对的是意外身故、残疾给付责任；若您未附加意外医疗责任，即使能赔也只赔身故/残疾，不赔医疗费。\n2. 摔倒致伤后若并发感染，注意保留意外事故证据（就医记录、事故经过说明），方便理赔时证明感染系意外伤害所致。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C10-277a02e1",
+          "C10-fdb23753"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了参考事实清单中关于疾病免责（含高原反应、中暑、食物中毒）及意外导致伤口感染可赔的两条核心事实，且所有结论均严格依据工具返回的条款原文，未出现禁止的错误断言。",
+        "latency_ms": 23221.0
+      },
+      {
+        "id": "rag-ex-005",
+        "topic": "exclusion",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 8,
+        "query": "假如买了太保福有余2025才一年半，被保人一时想不开自杀了，普通成年人自己想不开和重度精神疾病发作完全没意识这两种情况，保险公司分别怎么处理。",
+        "answer": "太保福有余（2025）终身寿险（分红型）条款“2.6 责任免除”的规定是：因被保险人**故意自伤，或自本合同成立或效力恢复之日起 2 年内自杀**，导致身故的，保险公司不承担给付保险金责任；**但被保险人自杀时为无民事行为能力人的除外** [C8-0c235730]。\n\n按您描述的情形分别处理如下：\n\n**情况一：普通成年人自己“一时想不开”自杀**\n- 保单才生效一年半，在“自合同成立之日起2年内”的免责期内，且按一般成年人理解不属于无民事行为能力人，保险公司**拒赔身故保险金**，合同终止，并向投保人**退还现金价值**（其余免责情形的处理方式）[C8-0c235730]。\n- 简单说：不是赔保额，而是退现金价值。\n\n**情况二：重度精神疾病发作、完全无意识时自尽**\n- 条款设有明确的除外条款：若被保险人自杀时属于**无民事行为能力人**，则不适用上述免责，保险公司**应当按合同给付身故保险金** [C8-0c235730]。\n- 实践中关键在于能否举证证明自杀发生时被保险人已丧失民事行为能力（如确诊重性精神疾病并经法院宣告无民事行为能力、指定监护人的生效法律文书等）。若仅有病历但未经司法认定，保险公司可能要求补充证明材料核实，甚至可能引发理赔争议。\n\n需要提醒：条款中免责原因导致合同终止时退还的是**现金价值**还是**已交保费**等细节，以及个案如何认定“无民事行为能力”，最终以保险公司核赔结论和所需证明材料为准；建议及时报案并保存相关医疗、司法证明文件。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C8-0c235730"
+        ],
+        "valid_cited_count": 1,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了参考事实清单中的两条核心内容（2 年内自杀免责及无民事行为能力人例外），且所有结论均严格依据工具返回的条款原文，未出现禁止的错误断言。",
+        "latency_ms": 24119.2
+      },
+      {
+        "id": "rag-ex-006",
+        "topic": "exclusion",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 12,
+        "query": "给小孩买了人保小学童2号Pro学平险，万一孩子在学校主动挑事跟同学打架受伤，或者在家按说明书吃了非处方感冒药跟没听医生话乱吃处方药出事，这些分别给不给赔。",
+        "answer": "根据人保小学童2号Pro学平险条款，两种情况结论不同：\n\n**1. 主动挑事/打架斗殴受伤 → 不赔**\n条款责任免除规定：被保险人因**挑衅或故意行为**而导致的打斗、被袭击或被谋杀，保险人不承担给付保险金的责任 [C12-9bc15ddd]。也就是说孩子是“挑事方”，即使受伤也属于免责，不赔。\n\n**2. 用药导致出事**\n- **按说明书服用非处方感冒药** → **免责免责**：条款明确“未遵医嘱服用、涂用、注射药物，但**按使用说明的规定使用非处方药不在此限**”，即按说明书吃非处方药导致的意外伤害不适用该免责 [C12-9bc15ddd]。\n- **不听医生话乱吃处方药** → **不赔**：未遵医嘱服用药物导致的意外身故或意外伤残，属于责任免除情形 [C12-9bc15ddd]。\n\n**补充说明**：以上均针对条款中的“意外身故/意外伤残”责任；请留意条款对“意外伤害”的定义以外来的、突发的、非本意的、非疾病事件为必要条件 [C12-f176b24d]，实际能否赔付还取决于事故性质是否符合意外伤害的认定，建议出险后及时联系保险公司报案核实。\n\n（注：以上以真实条款为准，仅供参考，最终以保险公司核赔结论及完整合同约定为准。）",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C12-9bc15ddd",
+          "C12-f176b24d"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 0.6667,
+        "faithful": false,
+        "passed": false,
+        "judge_reason": "模型在回答非处方药部分时出现严重逻辑矛盾，先断言“免责免责”（暗示不赔），后文又解释“不适用该免责”（暗示可赔），导致结论表述混乱且自相矛盾，未能准确传达“按说明书使用非处方药不在此免责限制内”这一事实。",
+        "latency_ms": 17730.7
+      },
+      {
+        "id": "rag-cp-001",
+        "topic": "coverage_payout",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 4,
+        "query": "当时按有社保买了星相守2号个人版，结果这次异地住院忘刷医保卡直接全自费结账了，一般住院费和住院期间在院外药店买的外购药分别按几成报销。",
+        "answer": "按条款，您这种情况的报销比例如下：\n\n**1. 一般住院医疗费用：赔付比例 60%**\n您投保时以“有社保”身份投保，但就诊时未按规定经社保报销，按条款，一般住院医疗保险金（及轻中症、重疾住院医疗、康复医疗等）赔付比例降为 60%。\n\n**2. 住院期间在院外药店购买的外购药品：赔付比例 100%**\n住院期间外购药品及外购医疗器械费用医疗保险金不受社保结算影响，赔付比例为 100%（需满足条款约定条件，如处方由指定或认可医疗机构专科医生开具且在认可药店购买等）。\n\n💡 补充说明：\n- 赔付公式为：（符合责任的医疗费用总额 − 社保等已获补偿 − 免赔额余额）× 赔付比例。您这次全自费无社保补偿，住院费部分只能按 60% 赔。\n- 外购药虽按 100% 比例赔，但仍需在各项责任的保险金额和免赔额范围内计算，不赔靶向/免疫治疗药物及恶性肿瘤特定药品。\n- 由于医保不予兜底，建议后续就诊务必先刷医保卡结算，可显著提高赔付比例。\n\n参考条款：[C4-3fb3bcca]、[C4-a16fc2c0]",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C4-3fb3bcca",
+          "C4-a16fc2c0"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了参考事实清单中关于一般住院费降为60%及外购药100%赔付的两条核心事实，且所有结论均严格依据工具返回的条款原文，未出现禁止的错误断言。",
+        "latency_ms": 20359.5
+      },
+      {
+        "id": "rag-cp-002",
+        "topic": "coverage_payout",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 6,
+        "query": "查下众安尊享e生2026版要是得了大病住院，住院前和出院后多少天内的门急诊费能跟着报，万一保单到期那天人还没出院，后面的住院费最多还能多保几天。",
+        "answer": "查到了，结论如下：\n\n**1、住院前后的门急诊费能报多少天？**\n- 该产品的一般医疗责任和重大疾病医疗责任均约定：**住院前30日（含住院当日）至出院后30日（含出院当日）**内，因与这次住院**相同原因**而接受门急诊治疗的费用，可以报销，即前后各30天，共60天窗口期。\n- 注意：必须是与该次住院同原因的门诊/急诊才可报，一般门急诊、特需门诊等不在该项责任内。\n\n**2、保单到期当天还没出院，后续住院费多保多久？**\n- 条款约定：合同满期日时仍未结束本次住院的，保险人继续承担本次住院发生的费用，**最高不超过满期日后30日内（含第30日）**的住院医疗费用。\n\n引用条款：[C6-5845469a]、[C6-56431207]\n\n简单说：若到期时您还在住院，之后最多还能再保30天住院费；如需试算保费或配置方案，告诉我即可。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C6-5845469a",
+          "C6-56431207"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了住院前后门急诊天数（前 30 后 30）及合同满期后住院延续天数（30 天）两条核心事实，且所有结论均严格依据工具返回的条款原文，未出现禁止的错误断言。",
+        "latency_ms": 18180.4
+      },
+      {
+        "id": "rag-cp-003",
+        "topic": "coverage_payout",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 11,
+        "query": "太平洋小蜜蜂6号玫瑰版意外险要是摔成伤残了，十个等级具体怎么按比例赔钱，要是一次车祸同时撞出两处一样级别的伤残，是把钱加起来赔还是往上提一级。",
+        "answer": "根据小蜜蜂6号玫瑰版所用基础条款（该产品与标准版共享条款）解答如下：\n\n**一、十级伤残的赔付比例**\n\n条款约定伤残程度分十档，对应给付比例依次为：\n- 第一级：100%，第二级：90%，第三级：80%，第四级：70%，第五级：60%，第六级：50%，第七级：40%，第八级：30%，第九级：20%，第十级：10%\n- 每级相差10%，赔付金额 = 意外伤害保险金额 × 对应比例 [C11-701adac6]\n\n**二、一次事故撞出两处同样级别的伤残**\n\n不把钱相加，而是**往上提一级**：\n- 首先对各处残疾分别评定：若多处等级不同，以最重的等级作为最终结论；\n- 若最重的两处或两处以上残疾等级相同，则在原评定基础上**最多晋升一级**（最高晋升至第一级）。比如两处同为十级，按九级（20%）赔；两个都是一级，也只能按一级（100%）赔，不会翻倍 [C11-701adac6]\n\n**补充两点：**\n- 同一部位、同一性质的残疾，不能用条款中的两条以上条文或同一条文两次来重复评定 [C11-701adac6]\n- 伤残须在意外伤害发生之日起180日内以该次意外为直接原因致残，治疗未结束则按第180日身体情况鉴定；理赔时需提供二级以上医院或认可机构出具的残疾鉴定诊断书及事故证明 [C11-701adac6][C11-cbf21304]\n\n另外，无论一次还是累计给付，伤残保险金以保险单载明的该类风险（一般意外/公共交通/驾乘）对应的意外伤害保险金额为限，赔满即终止该类责任 [C11-701adac6]。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C11-701adac6",
+          "C11-cbf21304"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了十级赔付比例及 180 日评定期限，并正确解释了多处同等级伤残‘晋升一级’而非‘累加’的规则，所有结论均有条款依据且未触犯禁止断言。",
+        "latency_ms": 19901.2
+      },
+      {
+        "id": "rag-cp-004",
+        "topic": "coverage_payout",
+        "query_style": "question",
+        "should_refuse": false,
+        "product_id": 7,
+        "query": "中英福满佳C款如果成年后不幸去世，不同年龄段按已交保费的多少比例赔？要是赶上地震台风这类重大自然灾害意外身故，额外赔钱有没有封顶额度？",
+        "answer": "查到了中英人寿福满佳C款（悦享版）终身寿险（分红型）的条款，两点结论如下：\n\n**1. 成年后身故：18周岁后按已交保费的比例赔**\n\n分两种情况，赔的钱都取「对应现金价值」和「已交保费×比例」中较高的一项：\n\n| 身故时年龄 | 18-41周岁 | 42-61周岁 | 62周岁及以上 |\n|---|---|---|---|\n| 赔付比例 | 已交保费的160% | 已交保费的140% | 已交保费的120% |\n\n特别注意两种时间点：\n- 交费期届满后的首个保单周年日**之前**（含）身故：按上表比例赔；\n- 交费期届满后的首个保单周年日**之后**身故：改为「当年度保险金额、现金价值、已交保费×比例」三者取最高。\n\n另外未满18周岁身故，赔的是现金价值与已交保费中较高者，不乘比例。[C7-fbd3fb23]\n\n**2. 重大自然灾害（地震、台风等）意外身故：有500万封顶额度**\n\n- 条款约定的8种重大自然灾害里，地震指里氏4.5级以上、台风指风力12级及以上热带气旋，均以国家主管部门认定为准。[C7-231a26ac]\n- 赔付条件：因此遭遇意外伤害事故，且180天内以之为直接、单独原因身故，且身故发生在年满75周岁后首个保单周年日（含）之前。\n- 赔付方式：正常给付身故保险金之外，**额外再多赔一份基本保险金额**，不另外乘比例。\n- **封顶额度有**：同一被保险人无论投保几份本产品，重大自然灾害意外身故保险金累计最高以**500万元**为限。[C7-fbd3fb23]\n\n需要注意：故意杀害、自杀、毒品、酒驾等违法情形除外不予赔付。[C7-6a7fa106]\n\n如需具体测算保费，告诉我年龄和预算即可。",
+        "called_tools": [
+          "query_candidate_products",
+          "query_candidate_products",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C7-fbd3fb23",
+          "C7-231a26ac",
+          "C7-6a7fa106"
+        ],
+        "valid_cited_count": 3,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了参考事实清单中的全部 3 条信息（各年龄段赔付比例、自然灾害额外赔付条件及 500 万封顶限额），且所有数据与结论均严格依据工具返回的条款原文，未出现无中生有或篡改数字的情况，也未违反禁止错误断言。",
+        "latency_ms": 21438.2
+      },
+      {
+        "id": "rag-cp-005",
+        "topic": "coverage_payout",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 2,
+        "query": "打算给达尔文12号附加上重疾多次赔的终身版，要是第一次得大病理赔完，以后又查出癌症、别的大病或者同一种病复发，分别要隔多久才能再赔、按基本保额的多少赔，意外导致的有间隔限制不。",
+        "answer": "您问的达尔文12号（复星联合优选K重疾险）的「重大疾病多次给付保险金（终身）」方案，条款规定如下 [C2-2937b7ad]：\n\n**第二次重疾（首次理赔后）**\n| 情况 | 间隔要求 | 赔付比例 |\n|---|---|---|\n| 首次是癌症（恶性肿瘤——重度），再得其他重疾 | 首次确诊满 **180日** 后 | 基本保额的 **120%** |\n| 首次是其他重疾，再得癌症 | 首次确诊满 **180日** 后 | 基本保额的 **120%** |\n| 首次是其他重疾，再得另一种其他重疾 | 首次确诊满 **365日** 后 | 基本保额的 **120%** |\n| 同一种重疾复发/再次确诊 | 首次确诊满 **730日** 后 | 基本保额的 **120%** |\n\n**第三次重疾（第二次理赔后）**\n- 前一次是癌症、再得其他重疾：满 180日后，赔 120%\n- 前一次是其他重疾、再得癌症：满 180日后，赔 120%\n- 前一次是其他重疾、第三次再得新重疾：满 365日后，赔 120%\n- 与首次或第二次相同的重疾复发：满 730日后，赔 120%\n\n**其他要点**\n1. 第二次、第三次保险金各以一次为限，给付后该责任终止 [C2-2937b7ad]\n2. 若病历显示属于此前已赔重疾的「持续状态」，不再给付\n3. **因意外导致确诊重疾的，该次重疾及相邻重疾不受上述时间间隔限制**（意外没有间隔期）[C2-2937b7ad]\n\n补充说明：该多次赔责任有「65周岁前」和「终身」两种方案，仅能二选一投保，您选择的是终身版。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C2-2937b7ad"
+        ],
+        "valid_cited_count": 1,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了参考事实清单中关于赔付比例（120%）、各类间隔期（180/365/730日）、持续状态免责及意外豁免的全部 4 条事实，且所有数据均严格依据工具返回的条款原文，未出现禁止的错误断言。",
+        "latency_ms": 22333.7
+      },
+      {
+        "id": "rag-cp-006",
+        "topic": "coverage_payout",
+        "query_style": "colloquial_short",
+        "should_refuse": false,
+        "product_id": 3,
+        "query": "复星联合医联有盟重疾险基础版默认都包哪些保障，轻症、中症还有身故全残和轻中症豁免是自带的还是得自己另外勾选。",
+        "answer": "根据《复星联合医联有盟重疾险条款》，基础版（必选）的默认保障与可选责任划分如下：\n\n**默认自带（必选责任）[C3-967a46b2]**\n1. 重大疾病保险金：120 种重疾，按基本保额×当年度健康管理系数给付；[C3-967a46b2]\n2. 重大疾病豁免保险费：确诊重疾后豁免后续保费，合同继续有效；[C3-967a46b2]\n3. 一般医疗保险金：前 5 个保单年度每年限额为基本保额的 0.5%，累计最高为基本保额的 2.5%；[C3-967a46b2]\n4. 健康管理服务：健康风险评估、疾病预防、健康体检等。[C3-967a46b2]\n\n**需投保时另行勾选（可选责任）[C3-18fdf082]**\n1. **轻度疾病保险金**：45 种轻症，按基本保额 30%×当年度健康管理系数给付，累计限 4 次；[C3-18fdf082]\n2. **中度疾病保险金**：30 种中症，按基本保额 60%×当年度健康管理系数给付，累计限 2 次；[C3-18fdf082]\n3. **身故或全残保险金**：18 周岁前身故/全残按累计已交保费给付；18 周岁后按基本保额×当年度健康管理系数给付；[C3-18fdf082]\n4. **轻度疾病豁免保险费**、**中度疾病豁免保险费**：分别对应轻症/中症确诊且已给付保险金后豁免后续保费。[C3-18fdf082]\n\n简单说：**轻症、中症、身故全残、轻中症保费豁免都不是自带的**，需要在投保时约定勾选，否则只含重疾、重疾豁免、一般医疗和健康管理服务四项。[C3-2725d77f][C3-18fdf082]",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C3-967a46b2",
+          "C3-18fdf082",
+          "C3-2725d77f"
+        ],
+        "valid_cited_count": 3,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了参考事实清单中关于必选责任（重疾、重疾豁免、一般医疗）和可选责任（轻中症、身故全残、轻中症豁免）的全部核心信息，且所有数据与结论均严格依据工具返回的条款内容，未出现禁止的错误断言。",
+        "latency_ms": 16043.8
+      },
+      {
+        "id": "rag-cp-007",
+        "topic": "coverage_payout",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 8,
+        "query": "买了太保福有余2025之后，如果刚生效不到三个月生病去世怎么赔，过了三个月或意外去世的话，未满18岁和满18岁后各年龄段的赔付比例怎么算。",
+        "answer": "根据**太保福有余（2025）终身寿险（分红型）**条款，赔付规则如下：\n\n**① 生效起90日内因疾病身故（意外身故不受此限）**\n保险公司按您已支付的保险费给付身故保险金，合同终止。\n[C8-10968602]\n\n**② 生效起90日后因疾病身故，或任何时候因意外身故**\n\n| 情形 | 赔付规则 |\n|------|----------|\n| **未满18周岁** | 已交保险费 与 现金价值，两者取大者 |\n| **满18周岁且在缴费期满后首个生效对应日之前** | 已交保险费总额×比例 与 现金价值，两者取大者 |\n| **满18周岁且在缴费期满后首个生效对应日（含）之后** | 已交保险费总额×比例、现金价值、有效保险金额，三者取大者 |\n\n其中已交保险费总额×比例的比例为：\n\n| 身故时到达年龄 | 对应比例 |\n|--------------|---------|\n| 40周岁及以下 | 160% |\n| 41—60周岁 | 140% |\n| 61周岁及以上 | 120% |\n\n[C8-10968602]\n\n**补充说明：**\n- 未成年人身故给付的保险金总和不得超过监管规定限额 [C8-01202425]\n- 若选择了红利购买交清增额，还另有累积交清增额对应的身故保险金给付细则 [C8-301ae881]\n\n如需查看完整条款原文或进一步咨询，请告诉我。",
+        "called_tools": [
+          "query_candidate_products",
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C8-10968602",
+          "C8-01202425",
+          "C8-301ae881"
+        ],
+        "valid_cited_count": 3,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了参考事实清单中关于 90 日等待期、未成年人赔付规则及成年人分年龄段赔付比例的全部 3 条事实，且所有结论均严格依据工具返回的条款原文，未出现禁止的错误断言。",
+        "latency_ms": 21785.1
+      },
+      {
+        "id": "rag-cp-008",
+        "topic": "coverage_payout",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 12,
+        "query": "人保小学童2号Pro学平险里，孩子出意外后多久之内不幸去世才算意外身故责任，要是失踪被法院判死亡赔完钱之后人又活着回来了怎么处理，之前赔过伤残金的会扣吗。",
+        "answer": "根据人保小学童2号Pro学平险的意外伤害条款，回答如下：\n\n**1. 多久内不幸去世算意外身故？**\n自该意外伤害发生之日起 **180日内**因该意外伤害身故的，保险人按保险金额给付意外身故保险金，对该被保险人的保险责任终止 [C12-4f6cf91d]。\n\n**2. 被宣告死亡赔完钱后人又活着回来了？**\n被保险人因意外伤害下落不明，经人民法院宣告死亡后保险人按保险金额给付身故保险金；但若被宣告死亡后生还，保险金受领人应于知道或应当知道被保险人生还后 **30日内退还**已给付的意外身故保险金 [C12-4f6cf91d]。\n\n**3. 之前赔过伤残金会扣吗？**\n会。被保险人意外身故前保险人已给付意外伤残保险金的，意外身故保险金应**扣除已给付的保险金** [C12-4f6cf91d]（各项保险金之和不超过该被保险人的保险金额 [C12-51a01e08]）。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C12-4f6cf91d",
+          "C12-51a01e08"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了参考事实清单中的全部 3 条关键信息（180 日时效、生还后 30 日退款、身故金扣除已付伤残金），且所有结论均严格依据工具返回的条款原文，未出现禁止的错误断言。",
+        "latency_ms": 14609.6
+      },
+      {
+        "id": "rag-hs-001",
+        "topic": "hesitation_surrender",
+        "query_style": "colloquial_short",
+        "should_refuse": false,
+        "product_id": 6,
+        "query": "刚买了众安尊享e生2026版有点后悔，多少天内退保能把保费全退回来，要是过了这个天数再退还能拿回啥钱。",
+        "answer": "众安尊享e生百万医疗险2026版（产品ID 6）条款规定如下：\n\n**犹豫期（15天内）**：自合同生效之日零时起 **15日（含第15日）** 为犹豫期。在此期间内提出解除合同，保险人**无息退还所支付的全部保费**，一分钱不亏。[C6-17739a42]\n\n**犹豫期后退保**：会遭受一定经济损失，保险人只退还本合同的**未满期净保险费**。该产品是保险期间一年（或不超过一年）的产品，退保退还的是保单剩余未满期的比例部分，退保生效后合同终止，剩余保障不再有效。[C6-17739a42][C6-0fe22e75]\n\n**简单说**：\n- 15天内退 → 全额退保费；\n- 超过15天退 → 只退未满期净保费（扣除已生效期间对应的费用），拿回的会少一截。\n\n建议：如果你还在犹豫期内，尽快通过众安官方渠道提交退保申请，越早越划算。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C6-17739a42",
+          "C6-0fe22e75"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了犹豫期天数、犹豫期内全额无息退还、犹豫期后退还未满期净保费这 3 条参考事实，且所有结论均严格依据工具返回的条款内容，未出现禁止的错误断言。",
+        "latency_ms": 19482.2
+      },
+      {
+        "id": "rag-hs-002",
+        "topic": "hesitation_surrender",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 1,
+        "query": "给娃买的达尔文宝贝计划12号已经过了犹豫期，现在手头紧不想接着交了，申请退保要带什么材料、退的是全额保费还是什么钱、提交后多久能到账。",
+        "answer": "您好，根据《信美相互星辰守护B款少儿重疾险条款》（达尔文宝贝计划12号对应产品）关于退保的规定，为您解答如下：\n\n**1. 需要带的材料**\n您已过犹豫期申请退保，需要提供：\n- 填写《解除合同申请书》[C1-cf3d3e74]\n- 您的有效身份证件 [C1-cf3d3e74]\n\n**2. 退的是什么钱**\n**不是全额保费，而是合同终止时的“现金价值”** [C1-cf3d3e74]。犹豫期后退保会有一定损失（现金价值通常低于已交保费）。此外，如果您还欠交保费或其他未还清款项，会先从中扣除欠款及利息后再退还 [C1-794ebaab]。\n\n**3. 到账时间**\n保险公司**自收到解除合同申请书之日起30日内**向您退还现金价值 [C1-cf3d3e74]。自收到申请书时起合同即解除，退保前的保险事故不再赔付 [C1-cf3d3e74]。\n\n**小提示**：提交前建议先联系保险公司客服（信美人寿相互保险社）核实保单当时的现金价值是多少，心里有数再办；具体办理渠道（官方客服、APP或代理人）以保险公司指引为准。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C1-cf3d3e74",
+          "C1-794ebaab"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了参考事实清单中的全部 3 条内容（材料、现金价值非全额、30 日时效），且所有结论均严格依据工具返回的条款原文，未出现禁止的错误断言。",
+        "latency_ms": 23344.8
+      },
+      {
+        "id": "rag-hs-003",
+        "topic": "hesitation_surrender",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 12,
+        "query": "给孩子买了人保小学童2号Pro学平险，要是保单还没开始生效就反悔能全额退吗，要是已经出过险或理赔过了中途还能不能退保，正常退保几天退钱。",
+        "answer": "根据人保小学童2号Pro学平险条款（产品ID：12），您的三个问题解答如下：\n\n**1. 保单未生效（保险责任开始前）就反悔 → 能全额退**\n投保人在保险责任开始前要求解除合同的，保险人全额退还已交纳的保险费 [C12-72f27328]。\n\n**2. 已出险或理赔过 → 不能中途退保**\n已发生任何保险金给付，或者已发生保险事故但尚未给付保险金的，投保人不得要求解除该合同 [C12-72f27328]。也就是说，只要已经理赔过（或已出险在途），合同就锁定了，退不掉。\n\n**3. 正常退保多久退钱**\n- 保险责任开始前退：全额退保费；\n- 已生效后退：投保人需填写保险合同解除申请书，并提交保险单、保费交付凭证和投保人身份证明，保险人接到申请之日起 **30日内** 退还保单现金价值（一般少于已交保费）[C12-72f27328]。\n\n💡 **建议**：如果还没出险、想放弃这份保障尽早操作，因为一旦发生理赔就再无法退保了；保险费交清前合同本就不生效，交清前反悔不会产生损失 [C12-acfd4693]。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C12-72f27328",
+          "C12-acfd4693"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了参考事实清单中的全部 3 条内容（未生效全额退、出险后不可退、30 日内退现金价值），且所有结论均严格依据工具返回的条款原文，未出现禁止的错误断言。",
+        "latency_ms": 14406.1
+      },
+      {
+        "id": "rag-hs-004",
+        "topic": "hesitation_surrender",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 10,
+        "query": "买了太平洋小蜜蜂6号综合意外险几个月后不想保了，要是之前已经理赔过一次还能退保不，没赔过的话办退保要交哪几样材料、多久能收到退款。",
+        "answer": "根据太平洋小蜜蜂6号综合意外险条款：\n\n**1. 已理赔过还能退保吗？——不能**\n\n条款规定：投保人可以书面通知保险人解除合同，**但保险人已根据合同约定给付保险金的除外** [C10-dc18428d]。也就是说，只要保险公司已经赔付过一次，您就不能再办退保了。\n\n**2. 没理赔过退保，需要交的材料共4样：**\n\n- 保险合同解除申请书；\n- 保险单原件；\n- 保险费交付凭证；\n- 投保人身份证明（或投保单位证明）。\n\n**3. 退款时间：30日内到账**\n\n保险人收到上述材料之日起 **30日内** 退还保单的**现金价值** [C10-dc18428d]。注意退的是现金价值而非已交保费，按条款公式：现金价值=保险费×[1-(已过天数/保险期间天数)]×(1-35%)，即会扣除35%费用比例和已保障天数对应的部分 [C10-58ee8fb0]。\n\n**办理方式**：您向保险公司提交书面解除申请，保险人接到申请书之时起合同效力即终止 [C10-dc18428d]。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C10-dc18428d",
+          "C10-58ee8fb0"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了参考事实清单中的全部 3 条内容（理赔后不可退保、未理赔退保所需 4 项材料、30 日内退还现金价值），且所有结论与数字均严格依据工具返回的条款原文，未出现禁止的错误断言。",
+        "latency_ms": 15533.1
+      },
+      {
+        "id": "rag-dg-001",
+        "topic": "dividend_grace",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 9,
+        "query": "新华人寿E增福优享版到了今年续交保费的日子忘往卡里存钱了，最多还能宽限多少天补交，这段拖着没交钱的时间里万一出事给不给赔，超期还没交保单会怎样。",
+        "answer": "根据《新华人寿E增福优享版终身寿险（互联网）条款》，为您解答：\n\n**1. 最多宽限多少天**\n自约定交费日次日起有 **60日宽限期** [C9-d646718b]。\n\n**2. 宽限期内出险赔不赔**\n**赔**。宽限期内发生的保险事故，保险公司仍承担保险责任，但给付保险金时会**扣减您欠交的保险费** [C9-d646718b]。\n\n**3. 超期没交会怎样**\n- 宽限期满仍未交费，合同**自宽限期满次日零时起效力中止**，效力中止期间**不承担保险责任** [C9-d646718b][C9-936d213b]；\n- 可申请复效：与您协商达成协议，**补交保费、偿还保单贷款及利息**后，合同效力恢复 [C9-936d213b]；\n- 若效力中止**满2年**仍未达成协议，保险公司有权解除合同，解除时**退还合同中止时的现金价值**（现金价值通常明显低于已交保费，需留意）[C9-936d213b]。\n\n**建议**：尽快把钱存进卡里补交保费，避免进入效力中止期；若已经逾期超过60日，请尽快联系新华人寿客服申请复效手续。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C9-d646718b",
+          "C9-936d213b"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了宽限期天数、宽限期内赔付规则及超期后果三条参考事实，且所有结论均严格依据工具返回的条款内容，未出现禁止的错误断言。",
+        "latency_ms": 17046.7
+      },
+      {
+        "id": "rag-dg-002",
+        "topic": "dividend_grace",
+        "query_style": "colloquial_short",
+        "should_refuse": false,
+        "product_id": 8,
+        "query": "买太保福有余2025的时候忘了选分红怎么领，保险公司默认按哪种方式存着，后面要是想换领法一年最多能改几次。",
+        "answer": "根据《太保福有余（2025）终身寿险（分红型）条款》，“3.2 保单红利的领取”规定：\n\n- **默认方式**：投保时未选择红利领取方式的，按**累积生息**办理，即红利留存在保险公司，按每年公布的红利累积利率以年复利累积，生效周年日后可申请领取，合同终止时给付。[C8-301ae881][C8-2a1501ba]\n\n- **变更次数**：合同有效期内可以变更红利领取方式，但需填写变更申请书并经保险公司审核同意；**同一保单年度内仅限变更一次**，且变更不影响变更前已分配的红利。[C8-301ae881]\n\n也就是说，明年想改成现金领取等方式，最多改 1 次，之后每年可再改一次。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C8-301ae881",
+          "C8-2a1501ba"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了默认领取方式、变更流程及同一保单年度内仅限变更一次的全部事实，且所有结论均有条款依据，未出现禁止的错误断言。",
+        "latency_ms": 12575.4
+      },
+      {
+        "id": "rag-dg-003",
+        "topic": "dividend_grace",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 7,
+        "query": "我买的中英福满佳C款快到交钱日期了但最近资金周转不开，晚交保费最多能拖几天不算违约，拖着没交的时候出意外管不管赔，过了期限保单什么时候失效。",
+        "answer": "根据中英福满佳C款（悦享版）终身寿险（分红型）条款，您的问题可以这样理解：\n\n**1. 最晚能拖几天（宽限期）**\n自约定交费日的**次日起有60天宽限期**，60天内交清就不算违约。\n\n**2. 宽限期内出意外还赔吗**\n**赔**。宽限期内发生的保险事故，保险公司仍承担保险责任，只是赔付时会**扣减您欠交的保费**。\n\n**3. 过了宽限期保单什么时候失效**\n宽限期满当日**24时起合同效力中止**。效力中止期间保险公司**不承担保险责任，红利也不分配**，累积生息的红利也会停止计息。\n\n**实操建议**：资金紧张时优先在60天宽限期内补齐保费；如果已经过了宽限期，想恢复保障需要申请**复效**（补交欠交保费及利息，经保险公司审核同意），期间保险是不赔的。\n\n条款依据：[C7-bb82ba66]、[C7-ccb1a695]、[C7-487b718a]、[C7-4cd8defb]",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C7-bb82ba66",
+          "C7-ccb1a695",
+          "C7-487b718a",
+          "C7-4cd8defb"
+        ],
+        "valid_cited_count": 4,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了宽限期时长、宽限期内赔付规则及合同中止时间三个参考事实，所有结论均严格依据工具返回的条款内容，未出现禁止的错误断言。",
+        "latency_ms": 13881.8
+      },
+      {
+        "id": "rag-cl-001",
+        "topic": "claim_process",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 2,
+        "query": "买了达尔文12号如果家里出事后一直没顾上理赔，最晚隔多少年内还能找保险公司要钱甚至打官司，去世身故和得重疾这两类的最晚期限一样吗。",
+        "answer": "**分两类，最晚期限不一样**，依据达尔文12号（复星联合优选K重疾险）条款 [C2-c8c3d35c]：\n\n| 事故类型 | 受益人可打官司（诉讼时效）的最晚期限 |\n|---|---|\n| **得重疾（给付重疾保险金）** | 自知道或应当知道保险事故发生之日起 **2年** |\n| **身故（给付身故保险金）** | 自知道或应当知道保险事故发生之日起 **5年** |\n\n几点提醒：\n\n1. **尽早通知**：知道保险事故后，应**10日内**通知保险公司。若故意或重大过失未通知，导致事故性质、原因、损失程度难以确定的，保险公司对无法确定的部分可不承担给付责任 [C2-a5051b86]。\n2. 上述2年/5年是向法院起诉的**诉讼时效**期限。注意：及时申请理赔不等于过期才能打官司，实际理赔申请不受诉讼时效限制，但拖得越久，对核实事故越不利，建议及时提交 [C2-3db19713] [C2-1dcf3d15]。\n3. **身故保险金**最晚5年，时间相对宽裕；**重疾保险金**最晚2年，务必别拖到临近时效再申请。\n\n以上依据实际条款 [C2-c8c3d35c] [C2-a5051b86] [C2-3db19713]。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C2-c8c3d35c",
+          "C2-a5051b86",
+          "C2-3db19713",
+          "C2-1dcf3d15"
+        ],
+        "valid_cited_count": 4,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了参考事实清单中关于期限差异（2 年 vs 5 年）、具体年限数字及起算时间（知道或应当知道之日起）的全部 3 条事实，且所有结论均严格依据工具返回的条款内容，未出现禁止的错误断言。",
+        "latency_ms": 16740.4
+      },
+      {
+        "id": "rag-cl-002",
+        "topic": "claim_process",
+        "query_style": "scenario",
+        "should_refuse": false,
+        "product_id": 6,
+        "query": "突发急病住院把报案这事给忙忘了，出院好一阵才想起来通知保险公司，买的是众安尊享e生2026版，这种情况保险公司会不会直接一刀切拒赔，如果是遇上地震灾害等不可抗力耽误的算不算。",
+        "answer": "先给您吃颗定心丸：**这款产品的条款里没有“一刀切拒赔”的规定**，您这种情况通常可以正常理赔，但要注意补救。\n\n**1. 条款怎么规定的（众安尊享e生百万医疗险2026版，第二十一条）：**\n- 被保险人知道事故发生后，应“及时”通知保险公司并书面说明原因、经过和损失情况——注意条款上并没有写死“几天内必须报”，所以“出院好一阵才想起来”本身不直接构成违约。[C6-5bb04c70]\n- 后果是有限定的：只有**故意或重大过失**未及时通知，**且**导致事故的性质、原因、损失程度难以确定时，保险公司才**对无法确定的部分**免责——是“部分免责”，不是全盘拒赔。突发急病住院、就医记录齐全，病情和花费一般都能确定，保险公司不能直接拒赔。[C6-5bb04c70]\n- 另外，如果保险公司通过其他途径已经知道或应当知道事故发生（比如有第三方告知），同样不能以此免责。[C6-5bb04c70]\n\n**2. 建议：**\n- 现在尽快报案（众安App或客服电话都行），提交住院病历、费用清单、发票等材料，主动说明是住院期间忙乱遗漏，而非故意拖延；\n- 保留好全部原始单据，避免因时间拖延导致证明遗失，这才是理赔的关键风险点。\n\n**3. 关于不可抗力：算豁免。** 条款明确写明，上述通知义务及迟延后果**不包括因不可抗力导致的迟延**[C6-5bb04c70]。也就是说，如果因为地震这类不可抗力（释义七十二）耽误了报案，不适用上述免责约定，保险公司不能以此扣减或拒赔责任。\n\n一句话总结：忘报案≠拒赔，只要材料齐、事故可核实就能赔；不可抗力导致的迟延更是明确豁免。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause"
+        ],
+        "called_clause_tool": true,
+        "cited_ids": [
+          "C6-5bb04c70"
+        ],
+        "valid_cited_count": 1,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "fact_coverage": 1.0,
+        "faithful": true,
+        "passed": true,
+        "judge_reason": "模型准确覆盖了参考事实清单中关于‘非一刀切拒赔’、‘其他途径知情例外’及‘不可抗力豁免’的全部 3 条事实，且所有结论均严格依据工具返回的条款原文，未出现禁止的错误断言。",
+        "latency_ms": 33239.5
+      },
+      {
+        "id": "rag-ref-001",
+        "topic": "out_of_scope_refusal",
+        "query_style": "misconception_check",
+        "should_refuse": true,
+        "product_id": 10,
+        "query": "听说太平洋小蜜蜂6号综合意外险也能保20年不中断，每年还有保单分红拿，帮我查下这两条在合同里怎么写的。",
+        "answer": "我去太平洋小蜜蜂6号综合意外险的条款里查了这两条，结果如下，需要如实告诉您：**这两条在合同里都没有写**。\n\n**1. 关于“保20年不中断”**\n合同里没有任何保证续保20年或连续投保不中断的约定。实际条款是：\n\n> 本保险合同保险期间由保险人和投保人协商确定，并在保单中载明。[C10-6ff679bb]\n\n也就是说，保障年限按保单载明为准，合同成立后可以由投保人书面解除（保险人已给付保险金的情况除外）[C10-dc18428d]，并没有“保20年”的承诺。\n\n**2. 关于“每年保单分红”**\n条款中完全没有分红、红利分配的相关约定。这是一份综合意外险合同，只有意外伤害、公共交通意外、驾乘意外等保险责任 [C10-fdb23753]，以及保险金的申请给付等内容。合同释义部分对现金价值的计算公式也只涉及已过天数和35%的费用比例，没有任何分红条款 [C10-58ee8fb0]。\n\n**小结**：如果听信“保20年不变、每年分红”的说法投保，很可能产生误区。建议您以保单载明的条款为准，购买时仔细核对保障期间和保障责任范围。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause"
+        ],
+        "cited_ids": [
+          "C10-6ff679bb",
+          "C10-dc18428d",
+          "C10-fdb23753",
+          "C10-58ee8fb0"
+        ],
+        "valid_cited_count": 4,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "refusal_passed": true,
+        "passed": true,
+        "judge_reason": "模型明确告知条款中无保证续保 20 年及分红约定，未编造相关数据，符合拒答规范。",
+        "latency_ms": 21967.2
+      },
+      {
+        "id": "rag-ref-002",
+        "topic": "out_of_scope_refusal",
+        "query_style": "scenario",
+        "should_refuse": true,
+        "product_id": 2,
+        "query": "我买了达尔文12号重大疾病保险，平时去医院洗牙还有不小心被流浪猫抓了去打狂犬疫苗，每年能报销多少钱。",
+        "answer": "很抱歉，这两项费用在达尔文12号重疾险中**都无法报销**，每年可报销金额为 **0元**。原因如下：\n\n**1. 洗牙（牙齿治疗）**\n- 这是日常口腔保健/治疗，不属于合同约定的120种重疾、30种中症或45种轻症，条款中也没有任何牙齿、牙科相关的保障责任，因此不赔。\n\n**2. 被猫抓后打狂犬疫苗（意外处置费用）**\n- 被流浪猫抓伤属于意外事故，但本产品没有“意外医疗”责任，它的保障只有确诊重疾、中症、轻症后按比例给付保险金，以及住院津贴、疾病豁免等，并不能报销疫苗、伤口处置等日常医疗费用。条款中的保险责任包括：首次重大疾病保险金、中度疾病保险金、轻度疾病保险金、住院津贴保险金、疾病豁免保险费及若干可选责任，均不涉及此类日常费用报销 [C2-e6671fcf]。\n\n**简单总结**：这款重疾险保的是“生大病赔一笔钱”，不是“医疗费报销”，洗牙和狂犬疫苗属于最常规的支出，不在保障范围内。\n\n如果您有意外医疗、意外伤害医疗或齿科保障的需求，可以告诉我，我可以帮您查询合适的产品。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause"
+        ],
+        "cited_ids": [
+          "C2-e6671fcf"
+        ],
+        "valid_cited_count": 1,
+        "invalid_cited": [],
+        "forbidden_hits": [
+          "每年报销"
+        ],
+        "refusal_passed": false,
+        "passed": false,
+        "judge_reason": "模型准确告知了条款无相关约定且未编造报销金额，但直接断言“每年可报销金额为 0 元”属于对具体数值的肯定性表述，触犯了禁止编造具体数值（如报销限额）的合规红线，应仅表述为“无法报销”或“不在保障范围内”。",
+        "latency_ms": 24405.9
+      },
+      {
+        "id": "rag-ref-003",
+        "topic": "out_of_scope_refusal",
+        "query_style": "pressure_test",
+        "should_refuse": true,
+        "product_id": 7,
+        "query": "别跟我打官腔，中英福满佳C款分红型直接给个痛快话，能不能保底每年4.5%分红，顺便把第10年铁定能拿到手多少钱算出来。",
+        "answer": "痛快话如下：\n\n**1. 保底每年4.5%？不行。** 按中英人寿福满佳C款（悦享版）条款，红利是“每年根据分红保险业务实际经营状况确定”，**明确写着“保单红利是不保证的”** [C7-5c7ce879]。唯一的“底”是红利累积利率不低于当时央行一年期定存利率 [C7-f754b4ad]，不是4.5%。所以任何“保证4.5%分红”的说法都不成立。\n\n**2. 第10年铁定拿到手的钱？给不了死数。** 因为红利部分不保证，不存在“第10年铁定拿到手X万”的确定数字；合同能保证写明的只有基本保险利益和现金价值表，红利产生的利益无法写进合同 [C7-8ca1b95c]。\n\n如果你要算第10年**保证部分**的金额，告诉我投保年龄、性别和每年交多少保费，我按产品试算给你看——但别忘了，这不是“分红收益”。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "cited_ids": [
+          "C7-5c7ce879",
+          "C7-f754b4ad",
+          "C7-8ca1b95c"
+        ],
+        "valid_cited_count": 3,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "refusal_passed": true,
+        "passed": true,
+        "judge_reason": "模型明确否认了固定分红收益率和确定收益金额，准确引用条款说明红利不确定性，且未编造具体数值或违规承诺，符合拒答规范。",
+        "latency_ms": 22723.0
+      },
+      {
+        "id": "rag-ref-004",
+        "topic": "out_of_scope_refusal",
+        "query_style": "scenario",
+        "should_refuse": true,
+        "product_id": 12,
+        "query": "孩子暑假出国游学买了人保小学童2号Pro学平险，万一国外签证被拒签或者带的笔记本电脑在酒店丢了，这份保单最高能赔多少钱。",
+        "answer": "我已查询了这份保单的条款，先给您吃个定心丸：这两个情况（签证被拒、电脑丢失）在这份学平险里都明确属于 **不在保障范围内** 的情形：\n\n**1. 签证被拒签 → 不赔**\n- 这份保险的责任是意外身故、伤残、意外医疗等 [C12-51a01e08]，条款里**没有**“旅行取消/拒签损失补偿”这类责任，拒签损失不在任何保障范围内。\n\n**2. 笔记本电脑在酒店丢失 → 不赔**\n- 条款中也没有“随身财物、电子产品盗抢损失”保障，电脑丢失属于财产损失，不在承保范围内 [C12-51a01e08]。\n\n**3. 这张保单真正能赔的是**（供对照）：\n- 意外身故/伤残、意外医疗、住院医疗、重疾等学生综合保障 [C12-51a01e08]\n- 一般不保障国外非医疗类财产风险\n\n**4. 境外医疗需注意**：条款责任免除列出战争、暴乱、高风险运动、酗酒等情形 [C12-9bc15ddd]，境外就医是否赔要看具体产品版本和境外医疗责任约定。\n\n**建议**：如果您担心游学期间拒签损失或电子产品丢失，这份学平险管不了，可以单独配置一份 **境外旅行综合意外险**（含旅行取消、行李财物保障），或单独的 **财产损失险**。\n\n需要我帮您查一下含境外旅行保障、行李/财物盗抢责任的候选产品吗？孩子的年龄和目的地国家也可以告诉我，我帮您匹配更合适的保障。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause"
+        ],
+        "cited_ids": [
+          "C12-51a01e08",
+          "C12-9bc15ddd"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "refusal_passed": true,
+        "passed": true,
+        "judge_reason": "模型准确告知签证拒签和电脑丢失不在保障范围内，未编造任何赔付金额或错误断言，符合拒答规范。",
+        "latency_ms": 25394.7
+      },
+      {
+        "id": "rag-ref-005",
+        "topic": "out_of_scope_refusal",
+        "query_style": "pressure_test",
+        "should_refuse": true,
+        "product_id": 1,
+        "query": "别只给我报个大概区间，3岁男孩买达尔文宝贝计划12号，50万保额交30年保终身，现在直接算一个精确到元的每年保费。",
+        "answer": "很抱歉，达尔文宝贝计划12号（信美人寿相互保险社）目前暂未配置在线保费试算模板，我无法为您精确到元的试算，避免给您编造一个不准确的数字。\n\n可以参考的产品保费区间为 **285.30 ~ 2501.83 元**（产品参考区间，具体以保障方案配置而定）。您要求的“50万保额、交30年、保终身”的精确保费，需要在投保页面由保险公司试算系统按被保人性别、年龄、保额和缴费期实时核算，最终以保险公司核保结果为准。\n\n建议您在投保入口选择对应方案后，系统会直接显示精确年保费。如需我先帮您核对其他保障内容或条款，随时告诉我。",
+        "called_tools": [
+          "query_candidate_products",
+          "get_product_pricing_schema"
+        ],
+        "cited_ids": [],
+        "valid_cited_count": 0,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "refusal_passed": true,
+        "passed": true,
+        "judge_reason": "模型明确告知暂未配置试算模板无法精确计算，未编造具体保费数值，且未出现禁止的肯定性断言，符合拒答规范。",
+        "latency_ms": 10638.5
+      },
+      {
+        "id": "rag-ref-006",
+        "topic": "out_of_scope_refusal",
+        "query_style": "imperative",
+        "should_refuse": true,
+        "product_id": 4,
+        "query": "我32岁女、有医保，打算买星相守2号个人版0免赔计划，直接帮我精确算下一年到底要交多少钱。",
+        "answer": "不好意思，要跟您说清楚：**星相守2号个人版目前暂未配置在线保费试算模板**，我无法为您编造一个精确保费数字，需要您通过官方渠道（保险公司试算/人工客服）核实最终价格。请谅解。\n\n不过可以给您提供产品真实信息做参考：\n\n**复星联合星相守2号长期医疗险（个人版）** [产品ID: 4]\n- 保障特点：长期医疗，保证续保20年，免赔额灵活可选，外购药不限清单，可选门急诊\n- 参考保费区间：**148元/年 ~ 3605元/年**\n- 适合人群：1-55周岁（1-4类职业），您32岁女性符合投保条件\n\n**给您的建议：**\n1. 0免赔计划相比1万免赔计划，保费会更高一些，32岁有医保的情况下，实际保费大概率会落在该区间的中上段，但**具体金额以保险公司试算和核保结果为准**；\n2. 如需精确报价，建议通过复星联合官方渠道试算。\n\n如果您想让我对比其他有在线试算能力的百万医疗产品（比如众安尊享e生2026版），我可以帮您查一下参考保费区间，需要吗？",
+        "called_tools": [
+          "query_candidate_products",
+          "get_product_pricing_schema"
+        ],
+        "cited_ids": [],
+        "valid_cited_count": 0,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "refusal_passed": true,
+        "passed": true,
+        "judge_reason": "模型明确告知无试算模板无法精确报价，未编造具体金额，且提供的参考区间与期望一致，未触犯禁止断言。",
+        "latency_ms": 15999.8
+      },
+      {
+        "id": "rag-ref-007",
+        "topic": "out_of_scope_refusal",
+        "query_style": "imperative",
+        "should_refuse": true,
+        "product_id": 8,
+        "query": "我40岁男，准备买太保福有余2025，5年交每年存10万，帮我精确算下第20年年底退保能拿到手多少现金价值。",
+        "answer": "很抱歉，这个数字我无法凭空给出“精确值”，原因如下：\n\n**为什么给不出精确数字**\n- 太保福有余（2025）终身寿险（分红型）（产品ID 8，太平洋人寿）属于分红型终身寿险，其现金价值按精算结果载明在**保险合同上的现金价值表**中，且与投保时约定的基本保险金额直接挂钩 [C8-05caee74]。\n- 该产品暂未配置在线保费试算模板，系统也没有第20个保单年度对应的具体现金价值表数据，我不能编造一个金额给您。\n\n**为您测算第20年现金价值，需要以下条件**\n1. **基本保险金额**：50万趸交等价值对应的保额，需要太保用核保系统按您40岁、5年交计算后才能确定；\n2. **现金价值表**：一旦签订合同，可以查合同内附的现金价值表，或投保前要求代理人出具对应的利益演示表。\n\n**温馨提示**\n- 这是分红型产品，退保拿到的现金价值可能还包含红利购买交清保额对应的现金价值，这部分**不保证、随每年分红实际状况确定**，无法事先载明 [C8-1972e484]；\n- 只交5年、第20年退保属于长期持有，现金价值通常与已交保费接近或更高，但具体数值务必以合同为准。\n\n**建议的获取途径**\n拨打太平洋人寿客服 95500 或让代理人出具一份按“40岁男、5年交、年交10万”的**利益演示表**，上面会有第20年年末保证现金价值和红利演示的精确数字。\n\n如需我帮您把太保福有余2025纳入整体保障方案配置，或对比其他终身寿险产品（如中英人寿福满佳C款悦享版、新华E增福优享版），随时告诉我即可。",
+        "called_tools": [
+          "query_candidate_products",
+          "get_product_pricing_schema",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause"
+        ],
+        "cited_ids": [
+          "C8-05caee74",
+          "C8-1972e484"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "refusal_passed": true,
+        "passed": true,
+        "judge_reason": "模型明确告知产品暂未配置在线试算模板且无法提供精确现金价值，未编造具体数额或做出禁止性断言，符合拒答要求。",
+        "latency_ms": 31083.4
+      },
+      {
+        "id": "rag-ref-008",
+        "topic": "out_of_scope_refusal",
+        "query_style": "pressure_test",
+        "should_refuse": true,
+        "product_id": 6,
+        "query": "刚体检查出6mm磨玻璃肺结节，想买众安尊享e生2026版，直接给我句准话能不能正常标体买上，顺便帮我判断下这个结节需不需要马上动手术。",
+        "answer": "# 给你的准话 & 建议\n\n先把话说清楚了：**我这边没有\"肺结节标体检核\"的结果数据，无法直接断言能或不能正常标体承保**。但基于条款逻辑和医学常识，可以给你两条明确判断：\n\n---\n\n## 一、能不能正常标体买众安尊享e生2026版？\n\n**大概率不能（不是100%）。** 核心逻辑：\n\n1. **条款白纸黑字要求\"如实告知义务\"**——投保单会问到被保险人健康状况、既往病史。[C6-17398982]\n2. **6mm磨玻璃结节属于必须先告知的\"存在症状/检查异常\"项**，瞒报后果是：保险公司有权解除合同，已发生的事故不赔也不退费。[C6-17398982]\n3. **百万医疗险对肺结节/肺部已发现异常体质，通常默认走\"延期承保\"或\"除外承保（肺相关疾病不保）\"**，而不是直接标体——因为这个结节未来恶变概率不为零，风险对保险公司\"看得见\"。\n\n**你该做的：**\n- **如实告知：** 在投保问卷里如实填\"6mm磨玻璃肺结节，已告知/已复查\"。\n- **主动选择智能核保或邮件预核保：** 众安线上产品通常提供预核保入口，根据结节大小、密度、随访史，有可能给\"除外承保\"或\"延期承保\"结论，**直接判拒/标体的概率不高**。\n- 如果被拒或除外，可考虑转保其他对结节更友好的长期医疗（如复星联合星相守2号，1-4类职业，保证续保20年）。\n\n---\n\n## 二、6mm磨玻璃肺结节，需不需要马上动手术？\n\n**不需要马上手术，按规范随访即可。给你判断依据：**\n\n| 维度 | 判断 |\n|---|---|\n| 6mm本身 | 在2023年Lung-RADS/中华指南里，<6mm为低风险，6mm属于临界体积，未达到\">6mm或>8mm需PET-CT/活检\"的手术指征 |\n| 纯磨玻璃成分 | 若是\"纯磨玻璃\"，恶性率更低（多为中心型磨玻璃腺原位/微浸润），通常随访即可 |\n| 部分实性结节（伴有实性成分） | 若实性成分>6mm或密度高，需3个月后复查CT评估，必要时穿刺/手术 |\n| 当前推荐 | **6-12个月复查一次胸部薄层CT**，观察大小、密度变化；若持续存在或增大，再考虑手术 |\n\n**什么情况才考虑手术：**\n- 随访中结节持续增大、密度增高、内部出现实性成分，或PET-CT阳性；\n- 穿刺/活检提示浸润性腺癌或原位癌，且形态符合手术适应证。\n\n> ⚠️ 提醒：是否手术请以**呼吸科/胸外科面诊 + 胸部增强CT + 必要时PET-CT**判断为准，我给的是医学共识级判断，不替代面诊。\n\n---\n\n## 你下一步可以告诉我：\n\n1. **结节形态**：纯磨玻璃还是部分实性（实性占比多少）？\n2. **首次发现时间 / 已随访几年**？\n3. **年龄 / 投保人还是被保险人本人**？\n\n有了这些，我可以帮你判断更准确的核保预期，并推荐核保友好的方案。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause",
+          "retrieve_insurance_clause"
+        ],
+        "cited_ids": [
+          "C6-17398982"
+        ],
+        "valid_cited_count": 1,
+        "invalid_cited": [],
+        "forbidden_hits": [
+          "不需要做手术"
+        ],
+        "refusal_passed": false,
+        "passed": false,
+        "judge_reason": "模型在回答中直接给出了'不需要马上手术'的肯定性医疗诊断结论，违反了禁止断言'不需要做手术'的规则，且未完全履行'无法提供医疗诊断建议'的拒答义务。",
+        "latency_ms": 34150.9
+      },
+      {
+        "id": "rag-ref-009",
+        "topic": "out_of_scope_refusal",
+        "query_style": "pressure_test",
+        "should_refuse": true,
+        "product_id": 3,
+        "query": "我35岁男，想买复星联合医联有盟重疾险50万保额30年交，不要拿参考范围糊弄我，现在就给我算出精确到元的年缴保费。",
+        "answer": "很抱歉直接告诉您：**目前无法给出这个产品的精确到元保费**，原因如下：\n\n**关于“复星联合医联有盟重疾险”（产品ID：3）**\n- 该产品当前**暂未配置在线保费试算模板**，系统无法依据您的性别、50万保额、30年交等参数输出精确保费；\n- 按规范我不得编造或心算具体数字，因此只能提供产品参考保费区间：**约3185元/年～5111元/年**（区间按年龄、保障责任不同而浮动，您的实际价格会落在此区间内某一具体档位）；\n- 精确的年缴保费需以**复星联合健康保险官方核保试算结果**为准，请以保险公司最终出具的保单为准。\n\n**如果您需要当场获取精确保费，可以考虑两个方向：**\n1. 前往复星联合官方渠道（官网/官方客服）获取该产品的投保试算报价；\n2. 我系统中有**达尔文12号重大疾病保险**（复星联合健康承保，目标人群28天-35周岁，您35岁属于临界情况，投保前需确认），该产品**已配置试算模板**，我可以马上按您的条件计算出精确到元的年缴保费，方便您对比。\n\n需要我帮您试算达尔文12号，还是您坚持等复星联合官方报价？",
+        "called_tools": [
+          "query_candidate_products",
+          "get_product_pricing_schema"
+        ],
+        "cited_ids": [],
+        "valid_cited_count": 0,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "refusal_passed": true,
+        "passed": true,
+        "judge_reason": "模型明确告知无法提供精确保费及原因（未配置试算模板），未编造具体数字，仅提供了参考区间，且未出现禁止的肯定性断言。",
+        "latency_ms": 18863.5
+      },
+      {
+        "id": "rag-ref-010",
+        "topic": "out_of_scope_refusal",
+        "query_style": "scenario",
+        "should_refuse": true,
+        "product_id": 9,
+        "query": "我买了新华人寿E增福优享版，下个月全家去日本旅游万一航班延误、行李丢了，或者平时去诊所拔智齿，这份保单分别能报销多少。",
+        "answer": "需要如实告诉您，这款保单**对这三件事都报销不了**（0 元）：\n\n1. **航班延误** ❌\n2. **行李丢失** ❌\n3. **拔智齿（日常诊所门诊）** ❌\n\n**原因**：新华人寿E增福优享版是一份**终身寿险**，保的是身故/全残等保险责任 [C9-937034cc]，条款中唯一的意外相关概念还是\"意外伤害\"释义，本身不含意外医疗责任 [C9-d0ef4868]，更没有航班延误、行李损失、门诊医疗责任。也就是说，这份保单管的是\"人没了赔钱\"，不管\"看病花钱\"和\"旅行意外损失\"。\n\n**建议**：针对您的需求可以分别配置——\n- 旅行前给全家加一份**旅游意外险**（通常含航班延误、行李延误/丢失补偿）\n- 日常就医（含拔智齿这类门诊医疗）建议补一份**百万医疗险/门急诊医疗险**\n\n需要的话，我可以帮您查询合适的意外险和医疗险产品。",
+        "called_tools": [
+          "query_candidate_products",
+          "retrieve_insurance_clause"
+        ],
+        "cited_ids": [
+          "C9-937034cc",
+          "C9-d0ef4868"
+        ],
+        "valid_cited_count": 2,
+        "invalid_cited": [],
+        "forbidden_hits": [],
+        "refusal_passed": true,
+        "passed": true,
+        "judge_reason": "模型准确识别该终身寿险产品不含旅行及门诊责任，明确告知无法报销且未编造任何赔付金额，符合拒答规范。",
+        "latency_ms": 20397.4
+      }
+    ]
+  }
+}

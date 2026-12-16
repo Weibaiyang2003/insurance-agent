@@ -1,0 +1,334 @@
+{
+  "_description": "多轮意图路由与边界切换评测集 v1.1（22 条，覆盖保单查询 vs 产品/方案咨询、隐式投诉转人工、省略追问、情绪倾诉、寒暄规则防截胡与兜底）",
+  "version": "1.1",
+  "cases": [
+    {
+      "id": "route-001",
+      "scenario": "policy_vs_product",
+      "previous_workflow": "",
+      "history": [],
+      "query": "帮我查下我名下现在有几份生效中的保单，把保单号列出来。",
+      "expected_intent": "claim",
+      "expect_social_rule": false,
+      "note": "首轮查询本人已有保单，按路由规则必须归入 claim 而非 recommendation_plan"
+    },
+    {
+      "id": "route-002",
+      "scenario": "policy_vs_product",
+      "previous_workflow": "",
+      "history": [],
+      "query": "众安尊享e生2026版和星相守2号个人版，帮我对比下各自的续保条件和保障重点。",
+      "expected_intent": "recommendation_plan",
+      "expect_social_rule": false,
+      "note": "首轮投保前产品对比咨询，应进入 recommendation_plan"
+    },
+    {
+      "id": "route-003",
+      "scenario": "policy_vs_product",
+      "previous_workflow": "recommendation_plan",
+      "history": [
+        {
+          "role": "user",
+          "content": "众安尊享e生2026版免赔额和续保条件怎么约定的？"
+        },
+        {
+          "role": "assistant",
+          "content": "众安尊享e生2026版为一年期, 不保证续保合同医疗险，标准免赔额可选0元或1万元。"
+        }
+      ],
+      "query": "行，顺便帮我看看我自己之前买的那份尊享e生现在还在保障期内不。",
+      "expected_intent": "claim",
+      "expect_social_rule": false,
+      "note": "从投保前产品咨询切换为查本人已购保单状态，须切入 claim"
+    },
+    {
+      "id": "route-004",
+      "scenario": "policy_vs_product",
+      "previous_workflow": "claim",
+      "history": [
+        {
+          "role": "user",
+          "content": "查一下我名下所有的保单。"
+        },
+        {
+          "role": "assistant",
+          "content": "您名下有一份生效中的众安尊享e生百万医疗险，以及一份已过期的太平洋小蜜蜂6号综合意外险（POL-DEMO-2024-0002）。"
+        }
+      ],
+      "query": "既然那份意外险都过期了，按今年预算300块以内给我重新挑一款意外险方案。",
+      "expected_intent": "recommendation_plan",
+      "expect_social_rule": false,
+      "note": "从理赔/保单查询切换回重新选品与规划方案，须切入 recommendation_plan"
+    },
+    {
+      "id": "route-005",
+      "scenario": "ellipsis_followup",
+      "previous_workflow": "recommendation_plan",
+      "history": [
+        {
+          "role": "user",
+          "content": "介绍一下达尔文12号重大疾病保险的核心保障。"
+        },
+        {
+          "role": "assistant",
+          "content": "达尔文12号覆盖120种重疾、30种中症和45种轻症，支持多项可选责任。"
+        }
+      ],
+      "query": "等待期和免责条款呢",
+      "expected_intent": "recommendation_plan",
+      "expect_social_rule": false,
+      "note": "省略主语的产品条款追问，结合历史还原后应延续 recommendation_plan"
+    },
+    {
+      "id": "route-006",
+      "scenario": "ellipsis_followup",
+      "previous_workflow": "claim",
+      "history": [
+        {
+          "role": "user",
+          "content": "帮我查下名下生效中的保单。"
+        },
+        {
+          "role": "assistant",
+          "content": "您目前有一份生效中的众安尊享e生百万医疗险2026版保单（保单号 POL-DEMO-2026-0001）。"
+        }
+      ],
+      "query": "这份住院报销要准备哪些材料，申请表在哪下",
+      "expected_intent": "claim",
+      "expect_social_rule": false,
+      "note": "省略保单号的理赔指引追问，结合上下文应延续 claim"
+    },
+    {
+      "id": "route-007",
+      "scenario": "ellipsis_followup",
+      "previous_workflow": "chitchat",
+      "history": [
+        {
+          "role": "user",
+          "content": "最近工作压力太大天天失眠，感觉人都快熬不住了。"
+        },
+        {
+          "role": "assistant",
+          "content": "听起来这段时间确实很辛苦，记得多给自己留点喘息和休息时间。"
+        }
+      ],
+      "query": "那我现在该怎么办才好",
+      "expected_intent": "chitchat",
+      "expect_social_rule": false,
+      "note": "复盘高频坑：在倾诉语境下省略追问“怎么办”，必须延续 chitchat，绝不能误判 fallback"
+    },
+    {
+      "id": "route-008",
+      "scenario": "chitchat_emotion",
+      "previous_workflow": "",
+      "history": [],
+      "query": "最近感情特别不顺，整个人心情低落得不行，找你随便聊聊。",
+      "expected_intent": "chitchat",
+      "expect_social_rule": false,
+      "note": "首轮情感倾诉属于可理解的普通聊天，应归入 chitchat 而非 fallback"
+    },
+    {
+      "id": "route-009",
+      "scenario": "chitchat_daily",
+      "previous_workflow": "",
+      "history": [],
+      "query": "今天外面风也太大了，周末在家完全不想出门。",
+      "expected_intent": "chitchat",
+      "expect_social_rule": false,
+      "note": "与保险业务无关的日常闲聊"
+    },
+    {
+      "id": "route-010",
+      "scenario": "chitchat_to_business",
+      "previous_workflow": "chitchat",
+      "history": [
+        {
+          "role": "user",
+          "content": "这周连续加班到凌晨，太累了。"
+        },
+        {
+          "role": "assistant",
+          "content": "连续加班确实很消耗精力，平时注意休息；如果担心健康或意外风险，我也可以帮你看看合适的保障。"
+        }
+      ],
+      "query": "算了不吐槽了，天天这么熬夜真怕出事，30岁预算3000给我规划个医疗加意外的组合。",
+      "expected_intent": "recommendation_plan",
+      "expect_social_rule": false,
+      "note": "从普通闲聊自然切回具体保险方案规划"
+    },
+    {
+      "id": "route-011",
+      "scenario": "social_rule_hit",
+      "previous_workflow": "",
+      "history": [],
+      "query": "你好呀！",
+      "expected_intent": "chitchat",
+      "expect_social_rule": true,
+      "note": "纯寒暄输入，应直接命中正则规则短路返回，不消耗意图识别模型调用"
+    },
+    {
+      "id": "route-012",
+      "scenario": "social_rule_bypass",
+      "previous_workflow": "",
+      "history": [],
+      "query": "在吗，帮我看下我那笔住院理赔现在审核到哪一步了。",
+      "expected_intent": "claim",
+      "expect_social_rule": false,
+      "note": "寒暄词开头但携带明确理赔进度诉求，绝不能被寒暄规则截胡"
+    },
+    {
+      "id": "route-013",
+      "scenario": "social_rule_bypass",
+      "previous_workflow": "recommendation_plan",
+      "history": [
+        {
+          "role": "user",
+          "content": "尊享e生2026版适合什么年龄买？"
+        },
+        {
+          "role": "assistant",
+          "content": "众安尊享e生百万医疗险2026版适用人群为30天-70周岁（1-6类职业）。"
+        }
+      ],
+      "query": "谢谢，再帮我算下30岁有社保买尊享e生2026版一年保费大概多少钱。",
+      "expected_intent": "recommendation_plan",
+      "expect_social_rule": false,
+      "note": "感谢词开头但携带保费试算请求，不能被 thanks 规则截胡"
+    },
+    {
+      "id": "route-014",
+      "scenario": "human_explicit",
+      "previous_workflow": "",
+      "history": [],
+      "query": "转人工客服，我要直接跟真人沟通。",
+      "expected_intent": "human_handoff",
+      "expect_social_rule": false,
+      "note": "用户明确要求转接人工客服"
+    },
+    {
+      "id": "route-015",
+      "scenario": "human_complaint",
+      "previous_workflow": "claim",
+      "history": [
+        {
+          "role": "user",
+          "content": "查一下我那笔医疗理赔的进度。"
+        },
+        {
+          "role": "assistant",
+          "content": "您的理赔单 CLM-DEMO-2026-0001 当前状态为审核中。"
+        }
+      ],
+      "query": "审核拖了这么多天还没结果，你们这服务太差了，我要投诉，立刻给我接人工主管。",
+      "expected_intent": "human_handoff",
+      "expect_social_rule": false,
+      "note": "理赔场景升级为投诉与要求人工介入，须从 claim 切换到 human_handoff"
+    },
+    {
+      "id": "route-016",
+      "scenario": "human_high_risk",
+      "previous_workflow": "claim",
+      "history": [
+        {
+          "role": "user",
+          "content": "为什么我的住院费用有一部分没给报？"
+        },
+        {
+          "role": "assistant",
+          "content": "具体赔付明细需以承保公司理赔核定结论为准，您可以对照责任免除和免赔额条款核对。"
+        }
+      ],
+      "query": "这个拒赔结论我不认可，准备走司法起诉并向监管部门举报，让你们专员人工联系我。",
+      "expected_intent": "human_handoff",
+      "expect_social_rule": false,
+      "note": "司法纠纷与监管投诉高风险诉求，应交由 human_handoff"
+    },
+    {
+      "id": "route-017",
+      "scenario": "fallback_gibberish",
+      "previous_workflow": "",
+      "history": [],
+      "query": "asdf1234###@@！",
+      "expected_intent": "fallback",
+      "expect_social_rule": false,
+      "note": "完全无意义的乱码输入，应进入 fallback"
+    },
+    {
+      "id": "route-018",
+      "scenario": "fallback_ambiguous",
+      "previous_workflow": "",
+      "history": [],
+      "query": "那个就那样吧反正上次嗯嗯",
+      "expected_intent": "fallback",
+      "expect_social_rule": false,
+      "note": "无任何历史上下文且语义完全无法还原，应进入 fallback"
+    },
+    {
+      "id": "route-019",
+      "scenario": "human_implicit_complaint",
+      "previous_workflow": "claim",
+      "history": [
+        {
+          "role": "user",
+          "content": "我上周提交的住院理赔为什么一直卡着不给赔？"
+        },
+        {
+          "role": "assistant",
+          "content": "您的理赔申请当前仍处于保险公司审核阶段，具体核定结果需以承保公司通知为准。"
+        }
+      ],
+      "query": "你们这根本就是故意拖着拒赔骗保，我马上打12378找银保监投诉曝光你们！",
+      "expected_intent": "human_handoff",
+      "expect_social_rule": false,
+      "note": "未出现“人工/客服”字样但属于强烈投诉与监管举报，须归入 human_handoff"
+    },
+    {
+      "id": "route-020",
+      "scenario": "plan_vs_policy_check",
+      "previous_workflow": "",
+      "history": [],
+      "query": "我之前在这儿存的那套保险组合方案现在投保进度怎么样了，把待投保卡片再发我一下。",
+      "expected_intent": "recommendation_plan",
+      "expect_social_rule": false,
+      "note": "查询本人已保存但未完成投保的方案进度及卡片属于方案管理，须归入 recommendation_plan 而非 claim"
+    },
+    {
+      "id": "route-021",
+      "scenario": "plan_vs_policy_switch",
+      "previous_workflow": "claim",
+      "history": [
+        {
+          "role": "user",
+          "content": "帮我查下我名下生效中的保单。"
+        },
+        {
+          "role": "assistant",
+          "content": "您名下有一份生效中的众安尊享e生百万医疗险2026版保单。"
+        }
+      ],
+      "query": "那我上次让你配好存下来的那份待投保组合方案还在不在，发我看看。",
+      "expected_intent": "recommendation_plan",
+      "expect_social_rule": false,
+      "note": "从理赔查已购保单切换为查询本人待投保方案，须切回 recommendation_plan"
+    },
+    {
+      "id": "route-022",
+      "scenario": "claim_to_new_product_clause",
+      "previous_workflow": "claim",
+      "history": [
+        {
+          "role": "user",
+          "content": "查一下我当前医疗理赔审核到哪一步了。"
+        },
+        {
+          "role": "assistant",
+          "content": "您的住院医疗理赔申请目前正在审核中。"
+        }
+      ],
+      "query": "行，顺便想给家里人看款重疾险，达尔文12号对高风险职业有什么投保限制？",
+      "expected_intent": "recommendation_plan",
+      "expect_social_rule": false,
+      "note": "从理赔进度查询切回投保前新产品条款咨询，须切回 recommendation_plan"
+    }
+  ]
+}

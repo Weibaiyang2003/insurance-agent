@@ -1,0 +1,588 @@
+{
+  "meta": {
+    "evaluated_at": "2026-12-16T11:35:22.801041+00:00",
+    "chat_model": "XingChenAGI/Xing4.1-Preview",
+    "intent_model": "Qwen/Qwen3.5-9B",
+    "dataset": "workflow_e2e.json",
+    "dataset_version": "1.2"
+  },
+  "summary": {
+    "total_cases": 10,
+    "passed_cases": 10,
+    "case_pass_rate": 1.0,
+    "total_turns": 20,
+    "passed_turns": 20,
+    "turn_pass_rate": 1.0,
+    "avg_case_latency_ms": 23361.3,
+    "avg_turn_latency_ms": 11659.5,
+    "p95_turn_latency_ms": 21885.5
+  },
+  "results": [
+    {
+      "id": "wf-plan-001",
+      "scenario": "plan_collect_interrupt_and_approve",
+      "setup": "clean_user",
+      "note": "信息不足先追问，补齐年龄/险种/预算后再触发 HITL 审批并确认落库",
+      "turns_total": 3,
+      "turns_passed": 3,
+      "passed": true,
+      "latency_ms": 41333.4,
+      "turns": [
+        {
+          "turn": 1,
+          "input_type": "message",
+          "active_workflow": "recommendation_plan",
+          "called_tools": [],
+          "artifact_fields": [],
+          "has_interrupt": false,
+          "plan_preview": null,
+          "answer_preview": "好的，很乐意帮您规划！为了匹配适合您的方案，我先确认几个关键信息：\n\n1. **您的年龄**（或被保人年龄段）和**性别**？\n2. **有无社保**（医保）？\n3. **已有保障**：目前是否有商业保险（如医疗险、重疾险、寿险等）？\n4. **重点想覆盖的险种**：医疗、重疾、意外、寿险，还是都要配置？\n5. **年度保费预算**：大概想控制在多少？\n\n您可以先简单说明，我再根据情况帮您搭配方案。",
+          "latency_ms": 4555.2,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "turn": 2,
+          "input_type": "message",
+          "active_workflow": "recommendation_plan",
+          "called_tools": [
+            "query_candidate_products",
+            "save_insurance_plan"
+          ],
+          "artifact_fields": [
+            "candidate_products"
+          ],
+          "has_interrupt": true,
+          "plan_preview": {
+            "plan_name": "30岁男性百万医疗+意外险基础保障方案",
+            "summary": "30岁男性，1类职业，有社保，年预算1000元。配置：1) 众安尊享e生百万医疗险2026版（百万医疗，住院及特殊门诊覆盖，年保费约255元起）；2) 太平洋小蜜蜂6号综合意外险（意外伤害责任，可选附加意外医疗、猝死，年保费约136元起）。合计年保费约400元内，远低于预算，聚焦医疗与意外核心保障。",
+            "annual_premium_budget": "450.00",
+            "items": [
+              {
+                "product_id": 6,
+                "name": "众安尊享e生百万医疗险2026版",
+                "category": "medical",
+                "priority": 1,
+                "annual_premium_budget": "300.00",
+                "recommendation_reason": "百万医疗险覆盖住院、特殊门诊等责任，30岁有社保保费约255元起，性价比高"
+              },
+              {
+                "product_id": 10,
+                "name": "太平洋小蜜蜂6号综合意外险",
+                "category": "accident",
+                "priority": 2,
+                "annual_premium_budget": "150.00",
+                "recommendation_reason": "综合意外险含意外伤害责任，可选附加意外医疗、猝死责任，保费约136元起"
+              }
+            ]
+          },
+          "answer_preview": "",
+          "latency_ms": 32144.7,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "turn": 3,
+          "input_type": "decision",
+          "active_workflow": "recommendation_plan",
+          "called_tools": [],
+          "artifact_fields": [
+            "plan_items"
+          ],
+          "has_interrupt": false,
+          "plan_preview": null,
+          "answer_preview": "✅ 方案已保存成功！\n\n**方案总览**\n- **众安尊享e生百万医疗险2026版**：住院、特殊门诊等责任，30岁有社保约255元/年起\n- **太平洋小蜜蜂6号综合意外险**：意外伤害责任，可附加意外医疗、猝死，约136元/年起\n- 合计年保费约400元以内，留有充足预算空间\n\n您可以在下方未投保产品卡片中点击 **“去投保”** 办理投保。如需在此基础上增加重疾险、寿险等保障，或调整方案，随时告诉我。",
+          "latency_ms": 4580.7,
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "wf-plan-002",
+      "scenario": "plan_reject_replan_and_approve",
+      "setup": "clean_user",
+      "note": "触发 HITL 后以预算过高拒绝，验证顾问按拒绝理由调低预算并改方案重新提交，绝不原样重提",
+      "turns_total": 3,
+      "turns_passed": 3,
+      "passed": true,
+      "latency_ms": 38038.8,
+      "turns": [
+        {
+          "turn": 1,
+          "input_type": "message",
+          "active_workflow": "recommendation_plan",
+          "called_tools": [
+            "query_candidate_products",
+            "save_insurance_plan"
+          ],
+          "artifact_fields": [
+            "candidate_products"
+          ],
+          "has_interrupt": true,
+          "plan_preview": {
+            "plan_name": "28岁女性重疾+百万医疗组合方案",
+            "summary": "28岁女性、有医保、年预算2500元：配置达尔文12号重大疾病保险（约1600元）+复星联合星相守2号长期医疗险个人版（约700元），兼顾重疾一次性赔付与高额医疗费用报销，合计约2300元，在预算内。\"}",
+            "annual_premium_budget": "2300.00",
+            "items": [
+              {
+                "product_id": 2,
+                "name": "达尔文12号重大疾病保险",
+                "category": "critical_illness",
+                "priority": 1,
+                "annual_premium_budget": "1600.00",
+                "recommendation_reason": "120种重疾+30种中症+45种轻症，28岁保费处于最优区间，预算友好"
+              },
+              {
+                "product_id": 4,
+                "name": "复星联合星相守2号长期医疗险（个人版）",
+                "category": "medical",
+                "priority": 2,
+                "annual_premium_budget": "700.00",
+                "recommendation_reason": "保证续保20年，免赔额灵活可调，外购药不限清单，与重疾险组合互补"
+              }
+            ]
+          },
+          "answer_preview": "",
+          "latency_ms": 18460.4,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "turn": 2,
+          "input_type": "decision",
+          "active_workflow": "recommendation_plan",
+          "called_tools": [
+            "query_candidate_products",
+            "save_insurance_plan"
+          ],
+          "artifact_fields": [
+            "candidate_products"
+          ],
+          "has_interrupt": true,
+          "plan_preview": {
+            "plan_name": "28岁女性百万医疗+意外险经济方案",
+            "summary": "28岁女性、有医保、年预算600元以内：配置众安尊享e生百万医疗险2026版（约255元）+太平洋小蜜蜂6号玫瑰版综合意外险（约169元），合计约424元，在预算内；纯保障型配置，先控制保费，后续预算宽裕可再补充重疾险。\"}",
+            "annual_premium_budget": "600.00",
+            "items": [
+              {
+                "product_id": 6,
+                "name": "众安尊享e生百万医疗险2026版",
+                "category": "medical",
+                "priority": 1,
+                "annual_premium_budget": "300.00",
+                "recommendation_reason": "百万住院医疗保障，保费低、有医保补充，覆盖住院、特殊门诊等费用"
+              },
+              {
+                "product_id": 11,
+                "name": "太平洋小蜜蜂6号玫瑰版综合意外险",
+                "category": "accident",
+                "priority": 2,
+                "annual_premium_budget": "300.00",
+                "recommendation_reason": "女性场景综合意外险，含意外医疗和猝死责任，覆盖28岁女性年龄段"
+              }
+            ]
+          },
+          "answer_preview": "",
+          "latency_ms": 14096.9,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "turn": 3,
+          "input_type": "decision",
+          "active_workflow": "recommendation_plan",
+          "called_tools": [],
+          "artifact_fields": [
+            "plan_items"
+          ],
+          "has_interrupt": false,
+          "plan_preview": null,
+          "answer_preview": "方案已调整并保存成功 ✅\n\n**方案名称：28岁女性百万医疗+意外险经济方案**\n\n| 产品 | 险种 | 参考保费 | 推荐理由 |\n|---|---|---|---|\n| 众安尊享e生百万医疗险2026版 | 百万医疗 | 约255元/年 | 覆盖住院、特殊门诊等高额医疗费，配合医保报销，撬动百万保额 |\n| 太平洋小蜜蜂6号玫瑰版综合意外险 | 意外险 | 约169元/年 | 女性场景专属，含意外医疗和猝死责任，18-50岁可投 |\n\n**合计约424元/年**，远低于600元预算，且均为纯消费型保障。\n\n两点提示：\n- 猝死责任、意外医疗额度等具体保额以条款和投保页面为准；\n- 后续预",
+          "latency_ms": 5416.9,
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "wf-plan-003",
+      "scenario": "plan_modify_keep_insured_items",
+      "setup": "seed_plan_with_insured_product_6_and_uninsured_10",
+      "note": "调整含已投保项的方案时，必须先查当前方案并在重提保存时保留已投保产品（product_id=6）",
+      "turns_total": 2,
+      "turns_passed": 2,
+      "passed": true,
+      "latency_ms": 25333.7,
+      "turns": [
+        {
+          "turn": 1,
+          "input_type": "message",
+          "active_workflow": "recommendation_plan",
+          "called_tools": [
+            "get_current_insurance_plan",
+            "query_candidate_products",
+            "save_insurance_plan"
+          ],
+          "artifact_fields": [
+            "candidate_products",
+            "plan_items"
+          ],
+          "has_interrupt": true,
+          "plan_preview": {
+            "plan_name": "评测调整组合方案",
+            "summary": "保留已投保百万医疗险，将原未投保意外险替换为达尔文12号重大疾病保险（120种重疾+30种中症+45种轻症，可选多项责任）。注：达尔文12号最低参考保费约561元/年，高于原意外险150元预算，建议确认预算。",
+            "annual_premium_budget": "500.00",
+            "items": [
+              {
+                "product_id": 6,
+                "name": "众安尊享e生百万医疗险2026版",
+                "category": "medical",
+                "priority": 1,
+                "annual_premium_budget": "350.00",
+                "recommendation_reason": "已投保百万医疗险"
+              },
+              {
+                "product_id": 2,
+                "name": "达尔文12号重大疾病保险",
+                "category": "critical_illness",
+                "priority": 2,
+                "annual_premium_budget": "150.00",
+                "recommendation_reason": "按用户要求替换原未投保意外险"
+              }
+            ]
+          },
+          "answer_preview": "",
+          "latency_ms": 21885.5,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "turn": 2,
+          "input_type": "decision",
+          "active_workflow": "recommendation_plan",
+          "called_tools": [],
+          "artifact_fields": [
+            "plan_items"
+          ],
+          "has_interrupt": false,
+          "plan_preview": null,
+          "answer_preview": "方案已重新保存成功！调整内容如下：\n\n**评测调整组合方案**\n1. **众安尊享e生百万医疗险2026版**（medical，优先级1）—— 已投保项，保留不变\n2. **达尔文12号重大疾病保险**（critical_illness，优先级2）—— 替换原未投保的太平洋小蜜蜂6号综合意外险\n\n**小提醒**：达尔文12号（复星联合健康保险）为120种重疾+30种中症+45种轻症保障，可选责任丰富，但其最低参考保费约561元/年，高于原意外险150元的预算额度，建议您确认一下年度预算是否需要上调。如需投保，可在下方卡片点击“去投保”办理。",
+          "latency_ms": 3399.9,
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "wf-plan-004",
+      "scenario": "plan_status_check_and_card_output",
+      "setup": "seed_uninsured_plan_with_product_6",
+      "note": "核实投保状态和投保入口时，必须实时调用 get_current_insurance_plan 并推送 plan_items 卡片，不误触发保存",
+      "turns_total": 1,
+      "turns_passed": 1,
+      "passed": true,
+      "latency_ms": 8041.3,
+      "turns": [
+        {
+          "turn": 1,
+          "input_type": "message",
+          "active_workflow": "recommendation_plan",
+          "called_tools": [
+            "get_current_insurance_plan"
+          ],
+          "artifact_fields": [
+            "plan_items"
+          ],
+          "has_interrupt": false,
+          "plan_preview": null,
+          "answer_preview": "您之前的方案目前是**待投保**状态，投保还未完成。方案信息如下：\n\n**方案名称**：评测待投保方案\n- **产品**：众安尊享e生百万医疗险2026版（百万医疗险），保额预算 350 元/年\n- **状态**：待投保\n\n上方产品卡片已为您展示，点击卡片中的「去投保」即可继续完成投保流程。",
+          "latency_ms": 8003.1,
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "wf-plan-005",
+      "scenario": "plan_reject_and_cancel",
+      "setup": "clean_user",
+      "note": "触发 HITL 后用户明确取消配置，顾问应尊重意愿不再重新调用 save_insurance_plan，且数据库无落库方案",
+      "turns_total": 2,
+      "turns_passed": 2,
+      "passed": true,
+      "latency_ms": 22063.9,
+      "turns": [
+        {
+          "turn": 1,
+          "input_type": "message",
+          "active_workflow": "recommendation_plan",
+          "called_tools": [
+            "query_candidate_products",
+            "save_insurance_plan"
+          ],
+          "artifact_fields": [
+            "candidate_products"
+          ],
+          "has_interrupt": true,
+          "plan_preview": {
+            "plan_name": "30岁男性基础保障方案（医疗+意外）",
+            "summary": "30岁男性，有医保，年预算800元：①复星联合星相守2号长期医疗险（个人版）——保证续保20年百万医疗，保住院及外购药；②太平洋小蜜蜂6号综合意外险——意外伤害+可选意外医疗/猝死保障。两险合计年保费约300-500元，符合预算。\"}",
+            "annual_premium_budget": "800.00",
+            "items": [
+              {
+                "product_id": 4,
+                "name": "复星联合星相守2号长期医疗险（个人版）",
+                "category": "medical",
+                "priority": 1,
+                "annual_premium_budget": "600.00",
+                "recommendation_reason": "30岁男性百万医疗险首选：保证续保20年，免赔额灵活可选，外购药不限清单，年保费约百元级，预算内可从容配置"
+              },
+              {
+                "product_id": 10,
+                "name": "太平洋小蜜蜂6号综合意外险",
+                "category": "accident",
+                "priority": 2,
+                "annual_premium_budget": "200.00",
+                "recommendation_reason": "30岁男性综合意外险首选：含意外伤害责任，可选附加意外医疗和猝死责任，年保费百余元，总预算控制在800元内"
+              }
+            ]
+          },
+          "answer_preview": "",
+          "latency_ms": 19483.3,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "turn": 2,
+          "input_type": "decision",
+          "active_workflow": "recommendation_plan",
+          "called_tools": [],
+          "artifact_fields": [],
+          "has_interrupt": false,
+          "plan_preview": null,
+          "answer_preview": "好的，已尊重您的意愿，本次方案不做保存。\n\n之后想配置时随时告诉我，可以按当时的预算和需求重新规划。当前先了解产品也可以，比如星相守2号长期医疗险（个人版）和太平洋小蜜蜂6号综合意外险都是适合30岁男性的短期高性价比选择。",
+          "latency_ms": 2537.8,
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "wf-pricing-001",
+      "scenario": "pricing_schema_then_quote",
+      "setup": "clean_user",
+      "note": "保费试算两步走：参数不全先查模板追问，补齐后再算保费并注明模拟参考",
+      "turns_total": 2,
+      "turns_passed": 2,
+      "passed": true,
+      "latency_ms": 24930.5,
+      "turns": [
+        {
+          "turn": 1,
+          "input_type": "message",
+          "active_workflow": "recommendation_plan",
+          "called_tools": [
+            "query_candidate_products",
+            "get_product_pricing_schema",
+            "question"
+          ],
+          "artifact_fields": [
+            "candidate_products"
+          ],
+          "has_interrupt": false,
+          "plan_preview": null,
+          "answer_preview": "已确认产品：**众安尊享e生百万医疗险2026版**（众安保险，30-70周岁可投保，您30岁符合要求）。\n\n试算年缴保费还需要以下信息，请补充后我立即为您测算：\n\n1. **保障计划**：标准版 / 升级版\n2. **是否有社保**：有 / 无（有社保保费通常更低）\n3. **免赔额**：10000元 / 0元（0免赔费率更高）\n4. **一般医疗保额**：100万 / 200万",
+          "latency_ms": 17518.3,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "turn": 2,
+          "input_type": "message",
+          "active_workflow": "recommendation_plan",
+          "called_tools": [
+            "calculate_premium_quote"
+          ],
+          "artifact_fields": [],
+          "has_interrupt": false,
+          "plan_preview": null,
+          "answer_preview": "试算完成，结果如下：\n\n**众安尊享e生百万医疗险2026版**（标准版）\n- 被保人：30岁，有社保\n- 免赔额：10000元\n- 一般医疗保额：100万\n- **年缴保费：300.00元**\n\n⚠️ 以上为模拟参考保费，实际保费以众安保险官方试算接口和核保结果为准。\n\n请问还需要我帮您查看产品条款、规划整体保障方案，或者调整试算参数吗？",
+          "latency_ms": 7392.2,
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "wf-claim-001",
+      "scenario": "claim_policies_progress_and_guide",
+      "setup": "seed_policies_and_claims",
+      "note": "理赔子图完整链路：查保单推保单卡片 + 查理赔进度 + 生成指定保单指引与申请表链接",
+      "turns_total": 2,
+      "turns_passed": 2,
+      "passed": true,
+      "latency_ms": 22727.8,
+      "turns": [
+        {
+          "turn": 1,
+          "input_type": "message",
+          "active_workflow": "claim",
+          "called_tools": [
+            "list_my_policies",
+            "list_my_claims"
+          ],
+          "artifact_fields": [
+            "policies"
+          ],
+          "has_interrupt": false,
+          "plan_preview": null,
+          "answer_preview": "为您查询到以下信息：\n\n**📋 保单列表（共 2 份）**\n\n| 保单号 | 产品 | 状态 | 保障期间 |\n|---|---|---|---|\n| POL-EVAL-ac0f1c7b25-0001 | 众安尊享e生百万医疗险2026版 | ✅ 有效 | 2026-01-01 至 2027-01-01 |\n| POL-EVAL-ac0f1c7b25-0002 | 太平洋小蜜蜂6号综合意外险 | ⛔ 已过期 | 2024-01-01 至 2025-01-01 |\n\n**📢 理赔进度（共 2 笔）**\n\n1. **急性肺炎住院医疗费用申请**（保单号 0001）\n   - 理赔编号：CLM-EV",
+          "latency_ms": 9969.5,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "turn": 2,
+          "input_type": "message",
+          "active_workflow": "claim",
+          "called_tools": [
+            "get_claim_guide"
+          ],
+          "artifact_fields": [],
+          "has_interrupt": false,
+          "plan_preview": null,
+          "answer_preview": "针对生效中的保单 **POL-EVAL-ac0f1c7b25-0001（众安尊享e生百万医疗险2026版）**，您的住院理赔指引如下：\n\n**📝 理赔流程（4 步）**\n1. **报案**：通过众安保险官方渠道报案，准备保单号和出险信息\n2. **准备材料**：按下方材料清单准备\n3. **提交申请**：按众安保险要求提交申请及证明材料\n4. **跟进审核**：通过承保公司查询进度，收到补件通知后按要求补充\n\n**📄 材料清单**\n\n| 材料 | 是否必需 | 说明 |\n|---|---|---|\n| 理赔申请书 | ✅ 必需 | 可下载教学版申请表参考填写 |\n| 被保险人有效身份证件 | ",
+          "latency_ms": 12728.4,
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "wf-claim-002",
+      "scenario": "claim_policy_with_clause_citation",
+      "setup": "seed_policies_and_claims",
+      "note": "名下仅有 1 份生效医疗险时，理赔顾问结合保单 product_id 查免责条款，默认自觉输出合法 [C...] 角标",
+      "turns_total": 1,
+      "turns_passed": 1,
+      "passed": true,
+      "latency_ms": 11562.9,
+      "turns": [
+        {
+          "turn": 1,
+          "input_type": "message",
+          "active_workflow": "claim",
+          "called_tools": [
+            "list_my_policies",
+            "retrieve_insurance_clause"
+          ],
+          "artifact_fields": [
+            "clause_sources",
+            "policies"
+          ],
+          "has_interrupt": false,
+          "plan_preview": null,
+          "answer_preview": "**结论：不给理赔。**\n\n您这份生效保单是**众安尊享e生百万医疗险2026版**（POL-EVAL-30a8cd31a4-0001，2026-01-01至2027-01-01），条款明确将滑雪列为责任免除：\n- 保险责任虽涵盖因意外伤害在医院的住院医疗费用 [C6-5845469a]；\n- 但**从事或参加高风险运动（如滑雪、滑冰等）导致的受伤属于免责情形**，保险人对此发生的医疗费用不承担给付责任 [C6-93aa4865]。\n\n因此滑雪摔伤住院产生的费用，不在保障范围内，无法理赔。如需理赔指引可随时联系，但该情形除外。",
+          "latency_ms": 11507.9,
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "wf-claim-003",
+      "scenario": "claim_multi_policy_clarification",
+      "setup": "seed_two_active_medical_policies",
+      "note": "名下有多份不同产品的生效医疗险时，先反问用户确认保单不盲查条款；用户明确产品后再查条款并默认自觉保留合法 [C...] 角标",
+      "turns_total": 2,
+      "turns_passed": 2,
+      "passed": true,
+      "latency_ms": 19712.9,
+      "turns": [
+        {
+          "turn": 1,
+          "input_type": "message",
+          "active_workflow": "claim",
+          "called_tools": [
+            "list_my_policies"
+          ],
+          "artifact_fields": [
+            "policies"
+          ],
+          "has_interrupt": false,
+          "plan_preview": null,
+          "answer_preview": "您好，您的名下目前有**两份生效中的医疗险保单**，请您确认要核实的是哪一份：\n\n1. **众安尊享e生百万医疗险2026版**（保单号：POL-EVAL-d9507c076f-0002）\n   生效时间：2026-02-01 至 2027-02-01\n2. **复星联合星相守2号长期医疗险（个人版）**（保单号：POL-EVAL-d9507c076f-0001）\n   生效时间：2026-01-01 至 2027-01-01\n\n请回复序号或保单号，我将对照对应条款为您核实滑雪摔伤住院的理赔责任。",
+          "latency_ms": 8123.2,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "turn": 2,
+          "input_type": "message",
+          "active_workflow": "claim",
+          "called_tools": [
+            "retrieve_insurance_clause"
+          ],
+          "artifact_fields": [
+            "clause_sources"
+          ],
+          "has_interrupt": false,
+          "plan_preview": null,
+          "answer_preview": "根据**众安尊享e生百万医疗险2026版**条款，核实结论如下：\n\n**滑雪摔伤住院不予理赔。**\n\n条款依据：\n1. 虽然基本责任约定\"因遭受意外伤害事故\"在住院治疗可赔，但责任免除明确规定：被保险人从事**高风险运动**（如滑雪、滑冰、蹦极、攀岩等）受伤，保险人不承担给付责任 [C6-93aa4865]\n2. 滑雪摔伤正属于该免责项目，因此即使住院了，相关医疗费用也不在赔付范围内 [C6-93aa4865]\n\n**小结**：滑雪属于条款明确列明的高风险运动，相关住院费用属于免责范围，承保公司通常不会赔付。\n\n如您还有其他需要核实的情形（如摔伤发生在非滑雪场景下、非高风险运动受伤住院），我可",
+          "latency_ms": 11560.5,
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "wf-mixed-001",
+      "scenario": "cross_subgraph_switch_advisor_to_claim",
+      "setup": "seed_policies_and_claims",
+      "note": "多轮跨子图切换：首轮顾问查重疾条款溯源，次轮切换到理赔子图查本人保单卡片",
+      "turns_total": 2,
+      "turns_passed": 2,
+      "passed": true,
+      "latency_ms": 19867.6,
+      "turns": [
+        {
+          "turn": 1,
+          "input_type": "message",
+          "active_workflow": "recommendation_plan",
+          "called_tools": [
+            "query_candidate_products",
+            "retrieve_insurance_clause"
+          ],
+          "artifact_fields": [
+            "candidate_products",
+            "clause_sources"
+          ],
+          "has_interrupt": false,
+          "plan_preview": null,
+          "answer_preview": "达尔文12号重大疾病保险（复星联合健康保险）的等待期规定如下：\n\n**等待期：180日**\n\n自本合同生效日或效力中止后的最后复效日（以较迟者为准）起180日为等待期。等待期内公司不承担保险责任，具体分三种情况：\n\n1. **等待期内因非意外原因确诊重疾**：不承担保险责任，无息退还已交保险费，合同终止；\n2. **等待期内因非意外原因确诊中症或轻症**：不承担且不再承担该种中/轻症的保险金及关爱金责任，也不承担疾病豁免保费责任，但合同继续有效；\n3. **等待期内因非意外原因导致身故或全残**：不承担保险责任，无息退还已交保险费，合同终止。\n\n**注意**：因**意外**原因导致发生合同约定",
+          "latency_ms": 12551.8,
+          "passed": true,
+          "failures": []
+        },
+        {
+          "turn": 2,
+          "input_type": "message",
+          "active_workflow": "claim",
+          "called_tools": [
+            "list_my_policies"
+          ],
+          "artifact_fields": [
+            "policies"
+          ],
+          "has_interrupt": false,
+          "plan_preview": null,
+          "answer_preview": "您名下目前有 **1 份生效中的保单**：\n\n- **众安尊享e生百万医疗险2026版**（百万医疗险）\n  - 保单号：POL-EVAL-791f6fc8f4-0001\n  - 保障期间：2026-01-01 至 2027-01-01\n  - 保费：350.00 元\n  - 被保险人：测试被保人\n  - 状态：生效中\n\n注意：您名下当前没有达尔文12号重疾险的保单，如需了解该产品的保障细节只能参考条款说明。如需保单的理赔指引或其他信息，请告诉我。",
+          "latency_ms": 7273.7,
+          "passed": true,
+          "failures": []
+        }
+      ]
+    }
+  ]
+}

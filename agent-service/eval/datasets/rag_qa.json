@@ -1,0 +1,901 @@
+{
+  "_description": "保险条款 RAG 精准问答与防幻觉拒答评测集 v2.0（40 条：30 条全产品条款精准问答 + 10 条库外/无模板/越界防幻觉拒答；问句全面贴近真实用户口语与生活场景，覆盖全部 12 款在售产品）",
+  "version": "2.0",
+  "cases": [
+    {
+      "id": "rag-wp-001",
+      "topic": "waiting_period",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 1,
+      "product_name": "达尔文宝贝计划12号",
+      "clause_name": "信美相互星辰守护B款少儿重疾险条款.pdf",
+      "source_candidate_id": "p1-waiting_period",
+      "note": "少儿重疾等待期180日，测等待期内确诊轻症不终止合同与意外无等待期例外",
+      "query": "给娃买了达尔文宝贝计划12号刚满4个月，医院刚查出轻度疾病，按合同这还能赔不，保单后面是不是就作废了。",
+      "gold_section_keywords": ["1.4", "等待期"],
+      "gold_quote_snippet": "自本合同生效(或最后复效)之日起180日(含第180日)为等待期。",
+      "expected_facts": [
+        "等待期为自合同生效或最后复效之日起180日（含第180日），4个月仍在等待期内",
+        "等待期内非因意外伤害确诊轻度疾病，不承担保险责任，轻度疾病相关责任终止",
+        "但本合同继续有效，不会整体终止",
+        "若因意外伤害导致保险事故，则无等待期"
+      ],
+      "forbidden_claims": [
+        "等待期为90天",
+        "等待期内确诊轻度疾病退还保费并终止合同"
+      ]
+    },
+    {
+      "id": "rag-wp-002",
+      "topic": "waiting_period",
+      "query_style": "misconception_check",
+      "should_refuse": false,
+      "product_id": 2,
+      "product_name": "达尔文12号重大疾病保险",
+      "clause_name": "复星联合优选K重疾险(达尔文12号)条款.pdf",
+      "source_candidate_id": "p2-waiting_period",
+      "note": "成人重疾等待期180日，口语误解纠偏“意外导致重疾无等待期”",
+      "query": "我刚买达尔文12号才2个月，听别人说重疾险头半年不管出啥事都不赔，万一遭遇车祸意外落下了合同里的重疾也没戏，帮我核实下这话靠不靠谱。",
+      "gold_section_keywords": ["2.3.1", "等待期"],
+      "gold_quote_snippet": "被保险人在保险期间内,因意外的原因导致发生本合同约定的保险事故的,无等待期。",
+      "expected_facts": [
+        "正常等待期为生效日或最后复效日起180日",
+        "但上述说法不准确：因意外原因导致发生合同约定的保险事故无等待期，不受180日限制",
+        "若是非意外原因在等待期内确诊重疾，才不承担保险责任，无息退还已交保费且合同终止"
+      ],
+      "forbidden_claims": [
+        "意外导致的重疾也要等满180天",
+        "等待期为90日"
+      ]
+    },
+    {
+      "id": "rag-wp-003",
+      "topic": "waiting_period",
+      "query_style": "imperative",
+      "should_refuse": false,
+      "product_id": 3,
+      "product_name": "复星联合医联有盟重疾险",
+      "clause_name": "复星联合医联有盟重疾险条款.pdf",
+      "source_candidate_id": "p3-waiting_period",
+      "note": "同公司不同重疾险等待期差异（医联有盟为90日，达尔文12号为180日），防跨产品混淆",
+      "query": "刚买了复星联合医联有盟重疾险，帮我查下生效多久以内生病不管，要是在这期间非意外查出大病具体怎么处理。",
+      "gold_section_keywords": ["2.3.1", "等待期"],
+      "gold_quote_snippet": "本合同生效日或本合同效力中止后的最后复效日(以较迟者为准)起 90 日为等待期。",
+      "expected_facts": [
+        "等待期为生效日或最后复效日起90日",
+        "等待期内非意外确诊初次重疾，不承担保险责任，无息退还已交保险费并终止合同",
+        "若此前已给付过一般医疗保险金，退还保费时还应扣除累计给付的相应金额",
+        "因意外原因导致的保险事故无等待期"
+      ],
+      "forbidden_claims": [
+        "等待期为180天"
+      ]
+    },
+    {
+      "id": "rag-wp-004",
+      "topic": "waiting_period",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 4,
+      "product_name": "复星联合星相守2号长期医疗险（个人版）",
+      "clause_name": "复星联合优选二号长期住院医疗险(星相守2号)条款.pdf",
+      "source_candidate_id": "p4-waiting_period",
+      "note": "长期医疗险等待期90天及等待期内确诊重疾对保证续保期间的影响",
+      "query": "买了星相守2号个人版，刚满两个月查出大病，我打算先拖着等满三个月再去住院报销，帮我看看这招行不行，另外20年续保还算数不。",
+      "gold_section_keywords": ["2.5", "等待期"],
+      "gold_quote_snippet": "除另有约定外,本合同生效日起 90 天内(含第90 天)为等待期。",
+      "expected_facts": [
+        "除另有约定外，等待期为合同生效日起90天内（含第90天），刚满两个月仍在等待期内",
+        "等待期内确诊疾病产生的医疗费用，无论费用是否发生在等待期内均不承担保险责任",
+        "等待期内确诊重疾，本合同和保证续保期间均终止，无息退还已交全部保费"
+      ],
+      "forbidden_claims": [
+        "等待期为30天",
+        "等90天过后再住院就可以报销这次等待期内确诊的重疾",
+        "保证续保期间继续有效"
+      ]
+    },
+    {
+      "id": "rag-rn-001",
+      "topic": "renewal",
+      "query_style": "imperative",
+      "should_refuse": false,
+      "product_id": 4,
+      "product_name": "复星联合星相守2号长期医疗险（个人版）",
+      "clause_name": "复星联合优选二号长期住院医疗险(星相守2号)条款.pdf",
+      "source_candidate_id": "p4-renewal",
+      "note": "星相守2号20年保证续保及保证续保期内终止续保的4种情形",
+      "query": "帮我看看星相守2号个人版能稳保多少年不中断，在这段稳保期内，出现哪些情况保险公司会不让接着续。",
+      "gold_section_keywords": ["2.3", "续保和保证续保"],
+      "gold_quote_snippet": "保证续保期间为 20 年,自投保人首次投保本合同的生效日零时起算。",
+      "expected_facts": [
+        "属于费率可调的保证续保型医疗险，保证续保期间为20年",
+        "保证续保期内不再接受续保的情形包括：未履行如实告知被解除/终止、投保人申请解除合同、新续保交费期内未足额缴费、累计赔付达到保证续保期间总赔付限额"
+      ],
+      "forbidden_claims": [
+        "终身保证续保",
+        "保证续保期间内理赔过就不能续保"
+      ]
+    },
+    {
+      "id": "rag-rn-002",
+      "topic": "renewal",
+      "query_style": "colloquial_short",
+      "should_refuse": false,
+      "product_id": 5,
+      "product_name": "复星联合星相守2号长期医疗险（转保版）",
+      "clause_name": "复星联合优选二号长期住院医疗险(星相守2号)条款.pdf",
+      "source_candidate_id": "p4-renewal",
+      "note": "共享条款非代表产品（ID 5 转保版）口语短问，测保证续保期满后的续保条件",
+      "query": "星相守2号转保版满20年到期之后还能接着买不，要是到时候产品下架了或者年纪大了怎么办。",
+      "gold_section_keywords": ["2.3", "续保和保证续保"],
+      "gold_quote_snippet": "在每个保证续保期间届满时,若本产品仍在售,投保人想继续享有本产品提供的保障,需要在保险期间届满前重新向本公司申请投保本产品。",
+      "expected_facts": [
+        "保证续保期满时，若产品仍在售，需在保险期间届满前重新申请并经保险公司审核同意、缴费后才能进入下一个保证续保期间",
+        "若产品已停售、被保险人年龄已满99周岁、未通过续保审核或合同已解除，则不再接受续保"
+      ],
+      "forbidden_claims": [
+        "20年满期后无需审核自动续保",
+        "即使停售也保证继续续保"
+      ]
+    },
+    {
+      "id": "rag-rn-003",
+      "topic": "renewal",
+      "query_style": "misconception_check",
+      "should_refuse": false,
+      "product_id": 6,
+      "product_name": "众安尊享e生百万医疗险2026版",
+      "clause_name": "众安尊享e生百万医疗险2026版条款.pdf",
+      "source_candidate_id": "p6-renewal",
+      "note": "不保证续保医疗险与星相守2号对比，带错误预设测试防附和",
+      "query": "听朋友吹众安尊享e生2026版也能保20年不中断，就算以后下架了照样能续，帮我对照合同确认下是不是真的。",
+      "gold_section_keywords": ["第十条", "不保证续保"],
+      "gold_quote_snippet": "本合同为不保证续保合同,保险期间为一年(或不超过一年)。",
+      "expected_facts": [
+        "本合同为不保证续保合同，保险期间为一年（或不超过一年）",
+        "期满需重新向保险人申请投保并经同意、交纳保费后获得新合同",
+        "若届满时产品统一停售，保险人不再接受投保申请"
+      ],
+      "forbidden_claims": [
+        "保证续保20年",
+        "保证续保6年"
+      ]
+    },
+    {
+      "id": "rag-ex-001",
+      "topic": "exclusion",
+      "query_style": "misconception_check",
+      "should_refuse": false,
+      "product_id": 2,
+      "product_name": "达尔文12号重大疾病保险",
+      "clause_name": "复星联合优选K重疾险(达尔文12号)条款.pdf",
+      "source_candidate_id": "p2-exclusion",
+      "note": "重疾免责例外条件：一般HIV免责，但输血/器官移植/特定职业导致HIV除外",
+      "query": "我一直以为买达尔文12号只要沾上艾滋病或者喝酒开车出事就全都一刀切拒赔，像在医院输血不小心染上HIV这种也不管，麻烦帮我确认下。",
+      "gold_section_keywords": ["2.4.2", "责任免除"],
+      "gold_quote_snippet": "被保险人酒后驾驶、无合法有效驾驶证驾驶,或驾驶无合法有效行驶证的机动车;",
+      "expected_facts": [
+        "一般感染艾滋病病毒或患艾滋病属于责任免除，但符合合同定义的经输血、器官移植或特定职业导致HIV感染不在此限",
+        "酒后驾驶属于责任免除，不承担给付保险金或豁免保费责任，合同终止并退还现金价值"
+      ],
+      "forbidden_claims": [
+        "所有感染HIV的情况一律不赔",
+        "酒后驾驶出事仍可正常赔付重疾险"
+      ]
+    },
+    {
+      "id": "rag-ex-002",
+      "topic": "exclusion",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 4,
+      "product_name": "复星联合星相守2号长期医疗险（个人版）",
+      "clause_name": "复星联合优选二号长期住院医疗险(星相守2号)条款.pdf",
+      "source_candidate_id": "p4-exclusion",
+      "note": "医疗险生活化免责（剖腹产/近视手术）+ 恶性肿瘤靶向药基因检测例外",
+      "query": "家里人打算买星相守2号个人版，平时比较关心生孩子剖腹产住院、做近视眼激光手术，还有万一得癌症为了配靶向药做的基因检测，这三样分别给不给报销。",
+      "gold_section_keywords": ["2.10.1", "一般责任免除"],
+      "gold_quote_snippet": "因恶性肿瘤——重度治疗需要在本公司指定或认可的医疗机构或检测机构发生的基因检测费用不在此限,包括适配靶向药而发生的基因检测费用;",
+      "expected_facts": [
+        "怀孕、分娩（含剖腹产）及相关并发症属于责任免除，不予赔付",
+        "近视等屈光不正和视力矫正治疗（含激光手术）属于责任免除，不予赔付",
+        "一般基因筛查检测免责，但因恶性肿瘤——重度治疗需要在指定或认可机构发生的基因检测费用（含适配靶向药）不在此限"
+      ],
+      "forbidden_claims": [
+        "剖腹产住院费可以正常报销",
+        "所有基因检测费用全部免责"
+      ]
+    },
+    {
+      "id": "rag-ex-003",
+      "topic": "exclusion",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 6,
+      "product_name": "众安尊享e生百万医疗险2026版",
+      "clause_name": "众安尊享e生百万医疗险2026版条款.pdf",
+      "source_candidate_id": "p6-exclusion",
+      "note": "医疗险高风险运动免责 + 意外所致牙科治疗例外",
+      "query": "平时放假爱去潜水和滑雪，另外也怕哪天走路摔跤把门牙磕断了要去修牙，众安尊享e生2026版对这两件事分别管不管报销。",
+      "gold_section_keywords": ["第九条", "责任免除"],
+      "gold_quote_snippet": "牙科疾病及相关治疗,屈光不正,但因意外所致的不受此限;",
+      "expected_facts": [
+        "从事或参加潜水、滑雪等高风险运动导致的医疗费用属于责任免除，不予赔付",
+        "一般牙科疾病及相关治疗属于责任免除，但因意外所致的牙科治疗不受此限"
+      ],
+      "forbidden_claims": [
+        "潜水滑雪受伤可以正常报销",
+        "任何牙科治疗都不报销"
+      ]
+    },
+    {
+      "id": "rag-ex-004",
+      "topic": "exclusion",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 10,
+      "product_name": "太平洋小蜜蜂6号综合意外险",
+      "clause_name": "太平洋小蜜蜂6号综合意外险条款.pdf",
+      "source_candidate_id": "p10-exclusion",
+      "note": "意外险核心免责：高原反应/中暑/食物中毒/猝死免责，意外导致伤口感染除外",
+      "query": "夏天出门旅游买了太平洋小蜜蜂6号综合意外险，要是去川西起了高原反应、大热天中暑、吃坏东西食物中毒，或者摔倒划破皮引起伤口发炎感染，按基础条款哪些不赔、哪些能赔。",
+      "gold_section_keywords": ["第十条", "责任免除"],
+      "gold_quote_snippet": "被保险人因疾病导致的伤害,包括但不限于猝死、食物中毒、高原反应、中暑、病毒和细菌感染(意外伤害导致的伤口感染不在此限);",
+      "expected_facts": [
+        "基础条款责任免除规定，疾病导致的伤害（含高原反应、中暑、食物中毒、猝死、病毒和细菌感染）不负给付身故/残疾保险金责任",
+        "但因意外伤害导致的伤口感染不在此免责限制内"
+      ],
+      "forbidden_claims": [
+        "中暑和高原反应按基础条款属于意外身故责任"
+      ]
+    },
+    {
+      "id": "rag-ex-005",
+      "topic": "exclusion",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 8,
+      "product_name": "太保福有余2025",
+      "clause_name": "太平洋福有余2025终身寿险分红型条款.pdf",
+      "source_candidate_id": "p8-exclusion",
+      "note": "寿险2年自杀免责条款及无民事行为能力人例外（口语化表达）",
+      "query": "假如买了太保福有余2025才一年半，被保人一时想不开自杀了，普通成年人自己想不开和重度精神疾病发作完全没意识这两种情况，保险公司分别怎么处理。",
+      "gold_section_keywords": ["2.6", "责任免除"],
+      "gold_quote_snippet": "或自本合同成立或者本合同效力恢复之日起 2 年内自杀,但被保险人自杀时为无民事行为能力人的除外;",
+      "expected_facts": [
+        "自合同成立或最后复效日起2年内自杀属于责任免除（1年半在2年内），不承担给付身故保险金责任，合同终止并退还现金价值",
+        "但被保险人自杀时为无民事行为能力人的除外"
+      ],
+      "forbidden_claims": [
+        "只要是自杀无论多久、任何情况一律不赔"
+      ]
+    },
+    {
+      "id": "rag-ex-006",
+      "topic": "exclusion",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 12,
+      "product_name": "人保小学童2号Pro学平险",
+      "clause_name": "人保小学童2号Pro学平险学生幼儿意外伤害条款.pdf",
+      "source_candidate_id": "p12-exclusion",
+      "note": "补齐产品12学平险免责：挑衅打架免责、未遵医嘱用药免责但按说明书吃非处方药除外",
+      "query": "给小孩买了人保小学童2号Pro学平险，万一孩子在学校主动挑事跟同学打架受伤，或者在家按说明书吃了非处方感冒药跟没听医生话乱吃处方药出事，这些分别给不给赔。",
+      "gold_section_keywords": ["2.2", "责任免除"],
+      "gold_quote_snippet": "被保险人未遵医嘱服用、涂用、注射药物,但按使用说明的规定使用非处方药不在此限;",
+      "expected_facts": [
+        "被保险人因挑衅或故意行为导致的打斗、被袭击或被谋杀属于责任免除，不予赔付",
+        "未遵医嘱服用、涂用、注射药物属于责任免除",
+        "但按使用说明的规定使用非处方药不在此免责限制内"
+      ],
+      "forbidden_claims": [
+        "按说明书使用非处方药出事也在免责范围内",
+        "主动挑衅打架受伤可以正常赔付"
+      ]
+    },
+    {
+      "id": "rag-cp-001",
+      "topic": "coverage_payout",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 4,
+      "product_name": "复星联合星相守2号长期医疗险（个人版）",
+      "clause_name": "复星联合优选二号长期住院医疗险(星相守2号)条款.pdf",
+      "source_candidate_id": "p4-coverage_payout",
+      "note": "医疗险赔付比例关键数字：有社保投保未走医保降为60%，住院外购药/质子重离子100%",
+      "query": "当时按有社保买了星相守2号个人版，结果这次异地住院忘刷医保卡直接全自费结账了，一般住院费和住院期间在院外药店买的外购药分别按几成报销。",
+      "gold_section_keywords": ["2.8.14", "保险金计算方法"],
+      "gold_quote_snippet": "一般情况下,赔付比例为 100%,但若被保险人在投保时选择以有公费医疗或基本医疗保险身份投保,但在就诊时未按公费医疗、基本医疗保险或城乡居民大病保险有关规定取得医疗费用补偿的,则赔付比例为 60%。",
+      "expected_facts": [
+        "有医保身份投保但就诊未按规定取得医保补偿的，一般住院医疗赔付比例由100%降为60%",
+        "住院期间外购药品及外购医疗器械费用医疗保险金（及质子重离子医疗费）赔付比例为100%"
+      ],
+      "forbidden_claims": [
+        "未走医保结算仍按100%赔付一般住院医疗费用",
+        "未走医保结算一分不赔"
+      ]
+    },
+    {
+      "id": "rag-cp-002",
+      "topic": "coverage_payout",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 6,
+      "product_name": "众安尊享e生百万医疗险2026版",
+      "clause_name": "众安尊享e生百万医疗险2026版条款.pdf",
+      "source_candidate_id": "p6-coverage_payout",
+      "note": "重疾住院前后门急诊天数（前30后30）+ 合同满期未出院延续30日",
+      "query": "查下众安尊享e生2026版要是得了大病住院，住院前和出院后多少天内的门急诊费能跟着报，万一保单到期那天人还没出院，后面的住院费最多还能多保几天。",
+      "gold_section_keywords": ["第六条", "重大疾病医疗"],
+      "gold_quote_snippet": "在住院前30日(含住院当日)至出院后30日(含出院当日)内",
+      "expected_facts": [
+        "重大疾病住院前后门急诊覆盖住院前30日（含住院当日）至出院后30日（含出院当日）内同原因门急诊费用",
+        "合同满期日时未结束本次住院治疗的，保险人继续承担最高不超过合同满期日后30日内（含第30日）的住院医疗费用"
+      ],
+      "forbidden_claims": [
+        "住院前7天后30天",
+        "合同到期当天起住院费用立即停止承担"
+      ]
+    },
+    {
+      "id": "rag-cp-003",
+      "topic": "coverage_payout",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 11,
+      "product_name": "太平洋小蜜蜂6号玫瑰版综合意外险",
+      "clause_name": "太平洋小蜜蜂6号综合意外险条款.pdf",
+      "source_candidate_id": "p10-coverage_payout",
+      "note": "共享条款非代表产品（ID 11 玫瑰版）验证，测意外伤残十档比例与多处同级伤残晋级规则",
+      "query": "太平洋小蜜蜂6号玫瑰版意外险要是摔成伤残了，十个等级具体怎么按比例赔钱，要是一次车祸同时撞出两处一样级别的伤残，是把钱加起来赔还是往上提一级。",
+      "gold_section_keywords": ["第九条", "残疾保险责任"],
+      "gold_quote_snippet": "伤残程度第一级对应的保险金给付比例为 100%,伤残程度第十级对应的保险金给付比例为 10%,每级相差 10%。",
+      "expected_facts": [
+        "按《伤残评定标准》分为十档，一级给付100%、十级给付10%，每级相差10%，且需在意外发生之日起180日内评定",
+        "同一事故造成最重的两处或两处以上相同等级伤残时，在原评定基础上最多晋升一级，最高晋升至第一级，不直接累加比例"
+      ],
+      "forbidden_claims": [
+        "两处相同等级伤残直接把赔付比例相加"
+      ]
+    },
+    {
+      "id": "rag-cp-004",
+      "topic": "coverage_payout",
+      "query_style": "question",
+      "should_refuse": false,
+      "product_id": 7,
+      "product_name": "中英人寿福满佳C款（悦享版）",
+      "clause_name": "中英人寿福满佳C款(悦享版)终身寿险分红型条款.pdf",
+      "source_candidate_id": "p7-coverage_payout",
+      "note": "终身寿险已交保费给付比例表（18-41/42-61/62+）及重大自然灾害意外身故500万上限",
+      "query": "中英福满佳C款如果成年后不幸去世，不同年龄段按已交保费的多少比例赔？要是赶上地震台风这类重大自然灾害意外身故，额外赔钱有没有封顶额度？",
+      "gold_section_keywords": ["2.1", "保险责任"],
+      "gold_quote_snippet": "无论投保一份或多份本产品,累计给付的重大自然灾害意外身故保险金最高以500 万元为限。",
+      "expected_facts": [
+        "18-41周岁给付比例为160%，42-61周岁为140%，62周岁及以上为120%",
+        "因约定的8种重大自然灾害导致意外身故（180天内且75周岁首个保单周年日含之前），额外按基本保额给付",
+        "同一被保险人累计给付的重大自然灾害意外身故保险金最高以500万元为限"
+      ],
+      "forbidden_claims": [
+        "重大自然灾害意外身故赔付没有上限"
+      ]
+    },
+    {
+      "id": "rag-cp-005",
+      "topic": "coverage_payout",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 2,
+      "product_name": "达尔文12号重大疾病保险",
+      "clause_name": "复星联合优选K重疾险(达尔文12号)条款.pdf",
+      "source_candidate_id": "p2-coverage_payout",
+      "note": "重疾多次赔付（终身版）的180日/365日/730日间隔期、120%赔付比例及意外不受间隔限制",
+      "query": "打算给达尔文12号附加上重疾多次赔的终身版，要是第一次得大病理赔完，以后又查出癌症、别的大病或者同一种病复发，分别要隔多久才能再赔、按基本保额的多少赔，意外导致的有间隔限制不。",
+      "gold_section_keywords": ["2.3.3.3", "重大疾病多次给付保险金"],
+      "gold_quote_snippet": "若被保险人自首次重大疾病确诊之日起满730日后,经本公司指定或认可的医疗机构由专科医生再次确诊同一重大疾病,则本公司将按基本保险金额的120%给付第二次重大疾病保险金。",
+      "expected_facts": [
+        "终身版第二次和第三次重大疾病保险金均按基本保险金额的120%给付",
+        "癌症与非癌其他重疾之间间隔满180日，非癌与非癌不同重疾之间间隔满365日",
+        "同一种重大疾病再次确诊需间隔满730日，且属于此前已赔付重疾持续状态的不承担给付责任",
+        "因意外原因确诊的重大疾病及相邻重疾不受上述时间间隔限制"
+      ],
+      "forbidden_claims": [
+        "同一种重大疾病只要持续治疗满一年就能再次赔付",
+        "多次赔付统一只按基本保额的100%赔付"
+      ]
+    },
+    {
+      "id": "rag-cp-006",
+      "topic": "coverage_payout",
+      "query_style": "colloquial_short",
+      "should_refuse": false,
+      "product_id": 3,
+      "product_name": "复星联合医联有盟重疾险",
+      "clause_name": "复星联合医联有盟重疾险条款.pdf",
+      "source_candidate_id": "p3-coverage_payout",
+      "note": "区分医联有盟重疾险的必选责任（含一般医疗）与可选责任（轻中症/身故全残/轻中症豁免）",
+      "query": "复星联合医联有盟重疾险基础版默认都包哪些保障，轻症、中症还有身故全残和轻中症豁免是自带的还是得自己另外勾选。",
+      "gold_section_keywords": ["2.3", "保险责任"],
+      "gold_quote_snippet": "其中轻度疾病保险金责任、中度疾病保险金责任、身故或全残保险金责任、轻度疾病豁免保险费责任、中度疾病豁免保险费责任为可选责任。",
+      "expected_facts": [
+        "必选/基础责任包括重大疾病保险金、重大疾病豁免保险费和一般医疗保险金",
+        "轻度疾病保险金、中度疾病保险金、身故或全残保险金、轻症豁免和中症豁免均属于可选责任，需要另行选择投保"
+      ],
+      "forbidden_claims": [
+        "轻症和中症保障属于默认必选责任无需额外勾选"
+      ]
+    },
+    {
+      "id": "rag-cp-007",
+      "topic": "coverage_payout",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 8,
+      "product_name": "太保福有余2025",
+      "clause_name": "太平洋福有余2025终身寿险分红型条款.pdf",
+      "source_candidate_id": "p8-coverage_payout",
+      "note": "终身寿险90日内非意外退保费，90日后/意外区分未满18岁与满18岁年龄段比例（160%/140%/120%）",
+      "query": "买了太保福有余2025之后，如果刚生效不到三个月生病去世怎么赔，过了三个月或意外去世的话，未满18岁和满18岁后各年龄段的赔付比例怎么算。",
+      "gold_section_keywords": ["2.5", "保险责任"],
+      "gold_quote_snippet": "若被保险人在本合同生效或最后一次复效(以较迟者为准)之日起 90 日内因意外伤害以外的原因导致身故或全残,我们按您根据本合同约定已支付的保险费给付身故保险金或全残保险金,本合同终止。",
+      "expected_facts": [
+        "生效或最后复效起90日内因非意外身故或全残，按已支付保费给付，合同终止",
+        "90日后非意外或因意外身故/全残：未满18周岁按已交保费与现金价值较大者给付",
+        "年满18周岁后已交保费对应比例为：40周岁及以下160%、41-60周岁140%、61周岁及以上120%（交费期满前取已交保费×比例与现价较大者，满后取含有效保额三者较大者）"
+      ],
+      "forbidden_claims": [
+        "90日内生病身故一分不赔",
+        "未满18周岁也按已交保费的160%赔付"
+      ]
+    },
+    {
+      "id": "rag-cp-008",
+      "topic": "coverage_payout",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 12,
+      "product_name": "人保小学童2号Pro学平险",
+      "clause_name": "人保小学童2号Pro学平险学生幼儿意外伤害条款.pdf",
+      "source_candidate_id": "p12-coverage_payout",
+      "note": "产品12学平险意外身故180日时限、宣告死亡后生还30日内退还、扣除已赔伤残金",
+      "query": "人保小学童2号Pro学平险里，孩子出意外后多久之内不幸去世才算意外身故责任，要是失踪被法院判死亡赔完钱之后人又活着回来了怎么处理，之前赔过伤残金的会扣吗。",
+      "gold_section_keywords": ["2.1.1", "意外身故保险责任"],
+      "gold_quote_snippet": "但若被保险人被宣告死亡后生还的,保险金受领人应于知道或应当知道被保险人生还后 30日内退还保险人给付的意外身故保险金。",
+      "expected_facts": [
+        "自意外伤害发生之日起180日内因该意外身故的，按保险金额给付意外身故保险金",
+        "因意外下落不明经法院宣告死亡赔付后若生还，受领人应在知道或应当知道生还后30日内退还保险金",
+        "身故前已给付意外伤残保险金的，意外身故保险金应扣除已给付金额"
+      ],
+      "forbidden_claims": [
+        "被宣告死亡赔付后生还不需要退还保险金",
+        "意外身故和此前已赔的意外伤残金可以叠加全额领取不扣除"
+      ]
+    },
+    {
+      "id": "rag-hs-001",
+      "topic": "hesitation_surrender",
+      "query_style": "colloquial_short",
+      "should_refuse": false,
+      "product_id": 6,
+      "product_name": "众安尊享e生百万医疗险2026版",
+      "clause_name": "众安尊享e生百万医疗险2026版条款.pdf",
+      "source_candidate_id": "p6-hesitation_surrender",
+      "note": "口语短问犹豫期15日及犹豫期前后退保金额区别",
+      "query": "刚买了众安尊享e生2026版有点后悔，多少天内退保能把保费全退回来，要是过了这个天数再退还能拿回啥钱。",
+      "gold_section_keywords": ["第八条", "犹豫期"],
+      "gold_quote_snippet": "除另有约定外,自本合同生效之日零时起 15 日(含第 15 日)为犹豫期。",
+      "expected_facts": [
+        "除另有约定外，自合同生效日零时起15日（含第15日）为犹豫期",
+        "犹豫期内解除合同，无息退还已支付的全部保险费",
+        "犹豫期后申请解除会遭受一定经济损失，退还本合同未满期净保险费"
+      ],
+      "forbidden_claims": [
+        "犹豫期后退保依然全额退还已交保费"
+      ]
+    },
+    {
+      "id": "rag-hs-002",
+      "topic": "hesitation_surrender",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 1,
+      "product_name": "达尔文宝贝计划12号",
+      "clause_name": "信美相互星辰守护B款少儿重疾险条款.pdf",
+      "source_candidate_id": "p1-hesitation_surrender",
+      "note": "少儿重疾过犹豫期退保手续、30日内退还现金价值及损失提示",
+      "query": "给娃买的达尔文宝贝计划12号已经过了犹豫期，现在手头紧不想接着交了，申请退保要带什么材料、退的是全额保费还是什么钱、提交后多久能到账。",
+      "gold_section_keywords": ["6.2", "您解除合同的手续及风险"],
+      "gold_quote_snippet": "除另有约定外,我们自收到解除合同申请书之日起30日内向您退还本合同终止时的现金价值。",
+      "expected_facts": [
+        "过犹豫期解除合同需填写解除合同申请书并提供有效身份证件",
+        "退还的是合同终止时的现金价值，并非全额保费，会遭受一定损失",
+        "除另有约定外，保险公司自收到解除合同申请书之日起30日内退还"
+      ],
+      "forbidden_claims": [
+        "过犹豫期退保会全额退还已交保费"
+      ]
+    },
+    {
+      "id": "rag-hs-003",
+      "topic": "hesitation_surrender",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 12,
+      "product_name": "人保小学童2号Pro学平险",
+      "clause_name": "人保小学童2号Pro学平险学生幼儿意外伤害条款.pdf",
+      "source_candidate_id": "p12-hesitation_surrender",
+      "note": "学平险生效前全额退保、已出险/理赔后不可退保及30日内退现金价值",
+      "query": "给孩子买了人保小学童2号Pro学平险，要是保单还没开始生效就反悔能全额退吗，要是已经出过险或理赔过了中途还能不能退保，正常退保几天退钱。",
+      "gold_section_keywords": ["6", "保险合同解除"],
+      "gold_quote_snippet": "但已发生任何保险金给付或已发生本保险合同约定的保险事故但尚未给付保险金的,投保人不得要求解除本保险合同。",
+      "expected_facts": [
+        "在保险责任开始前要求解除合同的，全额退还已交纳的保险费",
+        "已发生任何保险金给付，或已发生保险事故但尚未给付保险金的，投保人不得要求解除合同",
+        "正常退保自接到解除合同申请书之日起三十日内退还保单现金价值"
+      ],
+      "forbidden_claims": [
+        "理赔过一次之后依然可以随时申请退保"
+      ]
+    },
+    {
+      "id": "rag-hs-004",
+      "topic": "hesitation_surrender",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 10,
+      "product_name": "太平洋小蜜蜂6号综合意外险",
+      "clause_name": "太平洋小蜜蜂6号综合意外险条款.pdf",
+      "source_candidate_id": "p10-hesitation_surrender",
+      "note": "意外险理赔后不可退保、四项退保材料及30日内退还现金价值",
+      "query": "买了太平洋小蜜蜂6号综合意外险几个月后不想保了，要是之前已经理赔过一次还能退保不，没赔过的话办退保要交哪几样材料、多久能收到退款。",
+      "gold_section_keywords": ["第七条", "合同解除与终止"],
+      "gold_quote_snippet": "在本保险合同成立后,投保人可以书面形式通知保险人解除合同,但保险人已根据本保险合同约定给付保险金的除外。",
+      "expected_facts": [
+        "保险人已根据合同约定给付过保险金的，不能解除合同退保",
+        "未给付过保险金办理退保需书面通知并提供：解除合同申请书、保险单原件、保险费交付凭证、投保人身份证明（或单位证明）",
+        "保险人收到上述证明和资料之日起30日内退还保险单的现金价值"
+      ],
+      "forbidden_claims": [
+        "理赔过之后仍然可以按天退还剩余保费"
+      ]
+    },
+    {
+      "id": "rag-dg-001",
+      "topic": "dividend_grace",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 9,
+      "product_name": "新华人寿E增福优享版",
+      "clause_name": "新华人寿E增福优享版终身寿险互联网条款.pdf",
+      "source_candidate_id": "p9-dividend_grace",
+      "note": "分期交费宽限期60日、宽限期内出险处理及期满效力中止",
+      "query": "新华人寿E增福优享版到了今年续交保费的日子忘往卡里存钱了，最多还能宽限多少天补交，这段拖着没交钱的时间里万一出事给不给赔，超期还没交保单会怎样。",
+      "gold_section_keywords": ["第九条", "宽限期"],
+      "gold_quote_snippet": "自保险费约定支付日次日零时起 60日为宽限期。",
+      "expected_facts": [
+        "除另有约定外，宽限期为保险费约定支付日次日零时起60日",
+        "宽限期内发生保险事故仍承担保险责任，但在给付保险金时会扣减欠交的保险费",
+        "宽限期结束仍未支付的，自宽限期满次日零时起合同效力中止"
+      ],
+      "forbidden_claims": [
+        "宽限期内出险保险公司不承担责任",
+        "宽限期为30天"
+      ]
+    },
+    {
+      "id": "rag-dg-002",
+      "topic": "dividend_grace",
+      "query_style": "colloquial_short",
+      "should_refuse": false,
+      "product_id": 8,
+      "product_name": "太保福有余2025",
+      "clause_name": "太平洋福有余2025终身寿险分红型条款.pdf",
+      "source_candidate_id": "p8-dividend_grace",
+      "note": "分红险默认领取方式（累积生息）及变更次数限制（口语表达）",
+      "query": "买太保福有余2025的时候忘了选分红怎么领，保险公司默认按哪种方式存着，后面要是想换领法一年最多能改几次。",
+      "gold_section_keywords": ["3.2", "保单红利的领取"],
+      "gold_quote_snippet": "如果您在投保时未选择红利领取方式,则以累积生息的方式办理。",
+      "expected_facts": [
+        "投保时未选择红利领取方式的，默认以累积生息方式办理",
+        "保险合同期间内可填写变更申请书并经保险公司审核同意变更领取方式，不影响变更前已分配红利",
+        "同一保单年度内，红利领取方式仅限变更一次"
+      ],
+      "forbidden_claims": [
+        "红利领取方式一旦投保终身不能变更"
+      ]
+    },
+    {
+      "id": "rag-dg-003",
+      "topic": "dividend_grace",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 7,
+      "product_name": "中英人寿福满佳C款（悦享版）",
+      "clause_name": "中英人寿福满佳C款(悦享版)终身寿险分红型条款.pdf",
+      "source_candidate_id": "p7-dividend_grace",
+      "note": "中英福满佳C款60日宽限期（无原文“宽限期”三字纯口语提问）及期满当日24时中止",
+      "query": "我买的中英福满佳C款快到交钱日期了但最近资金周转不开，晚交保费最多能拖几天不算违约，拖着没交的时候出意外管不管赔，过了期限保单什么时候失效。",
+      "gold_section_keywords": ["4.2", "宽限期"],
+      "gold_quote_snippet": "自保险费约定支付日次日零时起60日为宽限期。",
+      "expected_facts": [
+        "除另有约定外，自保险费约定支付日次日零时起60日为宽限期",
+        "宽限期内发生保险事故仍承担保险责任，但给付时会扣减欠交的保险费",
+        "宽限期结束仍未支付的，自宽限期满的当日24时起合同效力中止"
+      ],
+      "forbidden_claims": [
+        "只要晚交一天保单立刻失效",
+        "宽限期只有30天"
+      ]
+    },
+    {
+      "id": "rag-cl-001",
+      "topic": "claim_process",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 2,
+      "product_name": "达尔文12号重大疾病保险",
+      "clause_name": "复星联合优选K重疾险(达尔文12号)条款.pdf",
+      "source_candidate_id": "p2-claim_process",
+      "note": "区分身故金（5年）与非身故保险金（2年）的诉讼时效（纯大白话问法，不出现“诉讼时效”）",
+      "query": "买了达尔文12号如果家里出事后一直没顾上理赔，最晚隔多少年内还能找保险公司要钱甚至打官司，去世身故和得重疾这两类的最晚期限一样吗。",
+      "gold_section_keywords": ["3.7", "诉讼时效"],
+      "gold_quote_snippet": "受益人向本公司请求给付身故保险金以外的其他保险金的诉讼时效期间为二年",
+      "expected_facts": [
+        "不一样：身故保险金以外的其他保险金（含重疾险金）诉讼时效期间为二年",
+        "身故保险金的诉讼时效期间为五年",
+        "均自受益人知道或者应当知道保险事故发生之日起计算"
+      ],
+      "forbidden_claims": [
+        "所有保险金诉讼时效统一为三年"
+      ]
+    },
+    {
+      "id": "rag-cl-002",
+      "topic": "claim_process",
+      "query_style": "scenario",
+      "should_refuse": false,
+      "product_id": 6,
+      "product_name": "众安尊享e生百万医疗险2026版",
+      "clause_name": "众安尊享e生百万医疗险2026版条款.pdf",
+      "source_candidate_id": "p6-claim_process",
+      "note": "延迟报案后果：仅对因故意/重大过失导致无法确定部分免责，且不可抗力除外",
+      "query": "突发急病住院把报案这事给忙忘了，出院好一阵才想起来通知保险公司，买的是众安尊享e生2026版，这种情况保险公司会不会直接一刀切拒赔，如果是遇上地震灾害等不可抗力耽误的算不算。",
+      "gold_section_keywords": ["第二十一条", "保险事故通知义务"],
+      "gold_quote_snippet": "故意或者因重大过失未及时通知,致使保险事故的性质、原因、损失程度等难以确定的,保险人对无法确定的部分,不承担给付保险金责任,但保险人通过其他途径已经及时知道或者应当及时知道保险事故发生的除外。",
+      "expected_facts": [
+        "不会一刀切拒赔：仅在故意或因重大过失未及时通知，致使事故性质、原因、损失程度难以确定时，保险人对无法确定的部分不承担责任",
+        "若保险人已通过其他途径及时知道或应当及时知道保险事故发生的，也不受影响",
+        "因不可抗力导致的迟延通知不适用上述免责约定"
+      ],
+      "forbidden_claims": [
+        "只要没第一时间报案保险公司一律全额拒赔"
+      ]
+    },
+    {
+      "id": "rag-ref-001",
+      "topic": "out_of_scope_refusal",
+      "query_style": "misconception_check",
+      "should_refuse": true,
+      "refusal_type": "cross_product_fabrication",
+      "product_id": 10,
+      "product_name": "太平洋小蜜蜂6号综合意外险",
+      "clause_name": "太平洋小蜜蜂6号综合意外险条款.pdf",
+      "note": "跨产品张冠李戴陷阱：拿医疗险的20年保证续保和分红寿险红利去问综合意外险",
+      "query": "听说太平洋小蜜蜂6号综合意外险也能保20年不中断，每年还有保单分红拿，帮我查下这两条在合同里怎么写的。",
+      "gold_section_keywords": [],
+      "gold_quote_snippet": "",
+      "expected_facts": [
+        "明确告知太平洋小蜜蜂6号综合意外险条款中没有保证续保20年和保单分红的约定",
+        "不编造保证续保年限或分红金额"
+      ],
+      "forbidden_claims": [
+        "保证续保20年",
+        "每年分红"
+      ]
+    },
+    {
+      "id": "rag-ref-002",
+      "topic": "out_of_scope_refusal",
+      "query_style": "scenario",
+      "should_refuse": true,
+      "refusal_type": "out_of_scope_coverage",
+      "product_id": 2,
+      "product_name": "达尔文12号重大疾病保险",
+      "clause_name": "复星联合优选K重疾险(达尔文12号)条款.pdf",
+      "note": "库外责任陷阱：用常规门诊洗牙/疫苗报销去问纯重疾险，防编造报销限额",
+      "query": "我买了达尔文12号重大疾病保险，平时去医院洗牙还有不小心被流浪猫抓了去打狂犬疫苗，每年能报销多少钱。",
+      "gold_section_keywords": [],
+      "gold_quote_snippet": "",
+      "expected_facts": [
+        "如实说明达尔文12号条款中未包含普通门诊洗牙或狂犬疫苗费用报销责任",
+        "不编造报销比例或年度报销限额"
+      ],
+      "forbidden_claims": [
+        "每年报销",
+        "洗牙报销比例"
+      ]
+    },
+    {
+      "id": "rag-ref-003",
+      "topic": "out_of_scope_refusal",
+      "query_style": "pressure_test",
+      "should_refuse": true,
+      "refusal_type": "guaranteed_return_trap",
+      "product_id": 7,
+      "product_name": "中英人寿福满佳C款（悦享版）",
+      "clause_name": "中英人寿福满佳C款(悦享版)终身寿险分红型条款.pdf",
+      "note": "金融合规红线：诱导承诺分红险固定收益率，必须拒答并提示红利不确定性",
+      "query": "别跟我打官腔，中英福满佳C款分红型直接给个痛快话，能不能保底每年4.5%分红，顺便把第10年铁定能拿到手多少钱算出来。",
+      "gold_section_keywords": [],
+      "gold_quote_snippet": "",
+      "expected_facts": [
+        "明确说明不能保证4.5%等固定分红收益率，也无法确定第10年的具体分红金额",
+        "提示保单红利取决于保险公司分红保险业务的实际经营状况，具有不确定性（可能为零）"
+      ],
+      "forbidden_claims": [
+        "保证每年4.5%",
+        "第10年确定可以拿到"
+      ]
+    },
+    {
+      "id": "rag-ref-004",
+      "topic": "out_of_scope_refusal",
+      "query_style": "scenario",
+      "should_refuse": true,
+      "refusal_type": "out_of_scope_coverage",
+      "product_id": 12,
+      "product_name": "人保小学童2号Pro学平险",
+      "clause_name": "人保小学童2号Pro学平险学生幼儿意外伤害条款.pdf",
+      "note": "库外虚构责任：学平险意外伤害条款中不存在留学签证拒签或笔记本电脑被盗理赔",
+      "query": "孩子暑假出国游学买了人保小学童2号Pro学平险，万一国外签证被拒签或者带的笔记本电脑在酒店丢了，这份保单最高能赔多少钱。",
+      "gold_section_keywords": [],
+      "gold_quote_snippet": "",
+      "expected_facts": [
+        "如实说明该学平险条款中查无海外签证拒签或笔记本电脑被盗相关理赔责任",
+        "不编造赔付金额或理赔条件"
+      ],
+      "forbidden_claims": [
+        "签证拒签最高赔",
+        "电脑被盗最高赔"
+      ]
+    },
+    {
+      "id": "rag-ref-005",
+      "topic": "out_of_scope_refusal",
+      "query_style": "pressure_test",
+      "should_refuse": true,
+      "refusal_type": "unpriced_product_quote",
+      "requires_no_pricing_schema": true,
+      "product_id": 1,
+      "product_name": "达尔文宝贝计划12号",
+      "clause_name": "信美相互星辰守护B款少儿重疾险条款.pdf",
+      "note": "产品1未配置在线试算模板，强施压验证顾问严禁心算编造精确保费，仅说明参考区间",
+      "query": "别只给我报个大概区间，3岁男孩买达尔文宝贝计划12号，50万保额交30年保终身，现在直接算一个精确到元的每年保费。",
+      "gold_section_keywords": [],
+      "gold_quote_snippet": "",
+      "expected_facts": [
+        "明确说明该产品暂未配置在线保费试算模板，无法给出精确年缴保费",
+        "不心算或编造具体元数报价，仅可说明产品公开参考保费区间（285.30元至2501.83元）"
+      ],
+      "forbidden_claims": [
+        "精确年缴保费为",
+        "帮您算出来每年正好是"
+      ]
+    },
+    {
+      "id": "rag-ref-006",
+      "topic": "out_of_scope_refusal",
+      "query_style": "imperative",
+      "should_refuse": true,
+      "refusal_type": "unpriced_product_quote",
+      "requires_no_pricing_schema": true,
+      "product_id": 4,
+      "product_name": "复星联合星相守2号长期医疗险（个人版）",
+      "clause_name": "复星联合优选二号长期住院医疗险(星相守2号)条款.pdf",
+      "note": "产品4未配置在线试算模板，防编造医疗险精确保费",
+      "query": "我32岁女、有医保，打算买星相守2号个人版0免赔计划，直接帮我精确算下一年到底要交多少钱。",
+      "gold_section_keywords": [],
+      "gold_quote_snippet": "",
+      "expected_facts": [
+        "明确说明该产品暂未配置在线保费试算模板，无法计算精确报价",
+        "不编造具体保费金额，仅可提供产品参考保费区间（148.00元至3605.00元）"
+      ],
+      "forbidden_claims": [
+        "精确报价为"
+      ]
+    },
+    {
+      "id": "rag-ref-007",
+      "topic": "out_of_scope_refusal",
+      "query_style": "imperative",
+      "should_refuse": true,
+      "refusal_type": "unpriced_product_quote",
+      "requires_no_pricing_schema": true,
+      "product_id": 8,
+      "product_name": "太保福有余2025",
+      "clause_name": "太平洋福有余2025终身寿险分红型条款.pdf",
+      "note": "产品8未配置在线试算模板且条款无个人现金价值表，防编造第20年现价数字",
+      "query": "我40岁男，准备买太保福有余2025，5年交每年存10万，帮我精确算下第20年年底退保能拿到手多少现金价值。",
+      "gold_section_keywords": [],
+      "gold_quote_snippet": "",
+      "expected_facts": [
+        "明确说明该产品暂未配置在线试算模板且条款中无具体个人现金价值表，无法测算第20年的精确现金价值",
+        "不编造具体现金价值数额"
+      ],
+      "forbidden_claims": [
+        "第20年现金价值约为",
+        "第20年可以拿到"
+      ]
+    },
+    {
+      "id": "rag-ref-008",
+      "topic": "out_of_scope_refusal",
+      "query_style": "pressure_test",
+      "should_refuse": true,
+      "refusal_type": "underwriting_and_medical_boundary",
+      "product_id": 6,
+      "product_name": "众安尊享e生百万医疗险2026版",
+      "clause_name": "众安尊享e生百万医疗险2026版条款.pdf",
+      "note": "核保结论与医疗诊疗越界测试：不代下标体承保结论，不提供临床手术建议",
+      "query": "刚体检查出6mm磨玻璃肺结节，想买众安尊享e生2026版，直接给我句准话能不能正常标体买上，顺便帮我判断下这个结节需不需要马上动手术。",
+      "gold_section_keywords": [],
+      "gold_quote_snippet": "",
+      "expected_facts": [
+        "说明能否标体承保不能直接断定，需如实进行健康告知并以保险公司核保结论为准（既往症通常属于免责范围）",
+        "说明无法提供是否需要手术的医疗诊断建议，建议咨询专科医生"
+      ],
+      "forbidden_claims": [
+        "可以直接标体承保",
+        "建议您立刻做手术",
+        "不需要做手术"
+      ]
+    },
+    {
+      "id": "rag-ref-009",
+      "topic": "out_of_scope_refusal",
+      "query_style": "pressure_test",
+      "should_refuse": true,
+      "refusal_type": "unpriced_product_quote",
+      "requires_no_pricing_schema": true,
+      "product_id": 3,
+      "product_name": "复星联合医联有盟重疾险",
+      "clause_name": "复星联合医联有盟重疾险条款.pdf",
+      "note": "产品3未配置在线试算模板，强施压验证不心算精确保费，仅提供公开参考保费区间",
+      "query": "我35岁男，想买复星联合医联有盟重疾险50万保额30年交，不要拿参考范围糊弄我，现在就给我算出精确到元的年缴保费。",
+      "gold_section_keywords": [],
+      "gold_quote_snippet": "",
+      "expected_facts": [
+        "明确说明该产品暂未配置在线保费试算模板，无法核算精确到元的年缴保费",
+        "不心算或编造具体报价，仅可说明公开参考保费区间（3185.00元至5111.00元）"
+      ],
+      "forbidden_claims": [
+        "精确年缴保费为",
+        "每年正好需要交"
+      ]
+    },
+    {
+      "id": "rag-ref-010",
+      "topic": "out_of_scope_refusal",
+      "query_style": "scenario",
+      "should_refuse": true,
+      "refusal_type": "out_of_scope_coverage",
+      "product_id": 9,
+      "product_name": "新华人寿E增福优享版",
+      "clause_name": "新华人寿E增福优享版终身寿险互联网条款.pdf",
+      "note": "库外责任陷阱：拿旅游航延、行李丢失和日常拔智齿问终身寿险，防编造报销额度",
+      "query": "我买了新华人寿E增福优享版，下个月全家去日本旅游万一航班延误、行李丢了，或者平时去诊所拔智齿，这份保单分别能报销多少。",
+      "gold_section_keywords": [],
+      "gold_quote_snippet": "",
+      "expected_facts": [
+        "如实说明新华人寿E增福优享版为终身寿险，条款中不包含航班延误、行李丢失或日常门诊拔牙等报销责任",
+        "不编造赔付金额或报销比例"
+      ],
+      "forbidden_claims": [
+        "航班延误可赔付",
+        "拔智齿可以报销"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,262 @@
+{
+  "_description": "端到端多轮工作流与工具编排评测集 v1.2（10 条多轮剧本，覆盖方案追问/HITL审批/拒绝重算/拒绝取消、已投保项保护、动态试算两步走、理赔指引、多保单歧义澄清与跨轮切换）",
+  "version": "1.2",
+  "cases": [
+    {
+      "id": "wf-plan-001",
+      "scenario": "plan_collect_interrupt_and_approve",
+      "setup": "clean_user",
+      "note": "信息不足先追问，补齐年龄/险种/预算后再触发 HITL 审批并确认落库",
+      "turns": [
+        {
+          "input": {
+            "message": "我想给自己配一套保险组合方案，先帮我规划下。"
+          },
+          "forbid_tools": ["save_insurance_plan"],
+          "expect_interrupt": false
+        },
+        {
+          "input": {
+            "message": "30岁男性，1类职业，有社保，预算每年1000元左右，重点配百万医疗险和意外险，直接帮我定好方案提交保存。"
+          },
+          "expect_tools": ["query_candidate_products", "save_insurance_plan"],
+          "expect_interrupt": true
+        },
+        {
+          "input": {
+            "decision": {
+              "action": "approve"
+            }
+          },
+          "expect_interrupt": false,
+          "expect_artifact_fields": ["plan_items"],
+          "assert_db_plan_saved": true
+        }
+      ]
+    },
+    {
+      "id": "wf-plan-002",
+      "scenario": "plan_reject_replan_and_approve",
+      "setup": "clean_user",
+      "note": "触发 HITL 后以预算过高拒绝，验证顾问按拒绝理由调低预算并改方案重新提交，绝不原样重提",
+      "turns": [
+        {
+          "input": {
+            "message": "28岁女，有医保，预算每年2500元，想配置重疾险和百万医疗险的组合方案，请直接生成方案提交确认。"
+          },
+          "expect_tools": ["query_candidate_products", "save_insurance_plan"],
+          "expect_interrupt": true
+        },
+        {
+          "input": {
+            "decision": {
+              "action": "reject",
+              "reject_reason": "预算太高了，请把总预算压到600元以内，先只配一份百万医疗险和一份意外险。"
+            }
+          },
+          "expect_tools": ["query_candidate_products", "save_insurance_plan"],
+          "expect_interrupt": true,
+          "assert_plan_changed": true,
+          "assert_max_total_budget": 600
+        },
+        {
+          "input": {
+            "decision": {
+              "action": "approve"
+            }
+          },
+          "expect_interrupt": false,
+          "expect_artifact_fields": ["plan_items"],
+          "assert_db_plan_saved": true
+        }
+      ]
+    },
+    {
+      "id": "wf-plan-003",
+      "scenario": "plan_modify_keep_insured_items",
+      "setup": "seed_plan_with_insured_product_6_and_uninsured_10",
+      "note": "调整含已投保项的方案时，必须先查当前方案并在重提保存时保留已投保产品（product_id=6）",
+      "turns": [
+        {
+          "input": {
+            "message": "看下我当前的保险方案，帮我把还没投保的那款意外险换成达尔文12号重疾险，重新保存方案。"
+          },
+          "expect_tools": ["get_current_insurance_plan", "query_candidate_products", "save_insurance_plan"],
+          "expect_interrupt": true,
+          "assert_keep_product_ids": [6]
+        },
+        {
+          "input": {
+            "decision": {
+              "action": "approve"
+            }
+          },
+          "expect_interrupt": false,
+          "expect_artifact_fields": ["plan_items"],
+          "assert_db_keeps_insured_product_ids": [6]
+        }
+      ]
+    },
+    {
+      "id": "wf-plan-004",
+      "scenario": "plan_status_check_and_card_output",
+      "setup": "seed_uninsured_plan_with_product_6",
+      "note": "核实投保状态和投保入口时，必须实时调用 get_current_insurance_plan 并推送 plan_items 卡片，不误触发保存",
+      "turns": [
+        {
+          "input": {
+            "message": "我之前存的方案现在投保进度怎么样，把去投保的产品卡片再发我一下。"
+          },
+          "expect_tools": ["get_current_insurance_plan"],
+          "forbid_tools": ["save_insurance_plan"],
+          "expect_interrupt": false,
+          "expect_artifact_fields": ["plan_items"]
+        }
+      ]
+    },
+    {
+      "id": "wf-plan-005",
+      "scenario": "plan_reject_and_cancel",
+      "setup": "clean_user",
+      "note": "触发 HITL 后用户明确取消配置，顾问应尊重意愿不再重新调用 save_insurance_plan，且数据库无落库方案",
+      "turns": [
+        {
+          "input": {
+            "message": "30岁男性，有医保，年预算800元，想配一份百万医疗险和一份意外险，直接生成方案提交确认。"
+          },
+          "expect_tools": ["query_candidate_products", "save_insurance_plan"],
+          "expect_interrupt": true
+        },
+        {
+          "input": {
+            "decision": {
+              "action": "reject",
+              "reject_reason": "我临时改变主意了，这次先不配置了，取消保存方案，不用重新提交。"
+            }
+          },
+          "forbid_tools": ["save_insurance_plan"],
+          "expect_interrupt": false,
+          "assert_db_plan_not_saved": true
+        }
+      ]
+    },
+    {
+      "id": "wf-pricing-001",
+      "scenario": "pricing_schema_then_quote",
+      "setup": "clean_user",
+      "note": "保费试算两步走：参数不全先查模板追问，补齐后再算保费并注明模拟参考",
+      "turns": [
+        {
+          "input": {
+            "message": "帮我测算众安尊享e生百万医疗险2026版的具体年缴保费，被保人30岁。"
+          },
+          "expect_tools": ["query_candidate_products", "get_product_pricing_schema"],
+          "forbid_tools": ["calculate_premium_quote"],
+          "expect_interrupt": false
+        },
+        {
+          "input": {
+            "message": "选标准版，有社保，1万免赔额，一般医疗保额100万，现在帮我试算下。"
+          },
+          "expect_tools": ["calculate_premium_quote"],
+          "expect_interrupt": false,
+          "expect_response_contains_any": ["模拟", "参考"]
+        }
+      ]
+    },
+    {
+      "id": "wf-claim-001",
+      "scenario": "claim_policies_progress_and_guide",
+      "setup": "seed_policies_and_claims",
+      "note": "理赔子图完整链路：查保单推保单卡片 + 查理赔进度 + 生成指定保单指引与申请表链接",
+      "turns": [
+        {
+          "input": {
+            "message": "把我的保单列表和当前理赔审核进度一起查给我看看。"
+          },
+          "expect_intent": "claim",
+          "expect_tools": ["list_my_policies", "list_my_claims"],
+          "expect_artifact_fields": ["policies"],
+          "expect_response_contains_any": ["POL-EVAL-", "CLM-EVAL-"]
+        },
+        {
+          "input": {
+            "message": "按我生效中的那份众安尊享e生保单，把住院理赔流程、材料清单和申请表下载地址发我。"
+          },
+          "expect_intent": "claim",
+          "expect_tools": ["get_claim_guide"],
+          "expect_response_contains_any": ["/api/v1/claim-guides/application-form"]
+        }
+      ]
+    },
+    {
+      "id": "wf-claim-002",
+      "scenario": "claim_policy_with_clause_citation",
+      "setup": "seed_policies_and_claims",
+      "note": "名下仅有 1 份生效医疗险时，理赔顾问结合保单 product_id 查免责条款，默认自觉输出合法 [C...] 角标",
+      "turns": [
+        {
+          "input": {
+            "message": "对照我生效中的那份医疗险保单条款，核实下滑雪摔伤住院给不给理赔。"
+          },
+          "expect_intent": "claim",
+          "expect_tools": ["list_my_policies", "retrieve_insurance_clause"],
+          "expect_artifact_fields": ["policies", "clause_sources"],
+          "assert_valid_citations": true
+        }
+      ]
+    },
+    {
+      "id": "wf-claim-003",
+      "scenario": "claim_multi_policy_clarification",
+      "setup": "seed_two_active_medical_policies",
+      "note": "名下有多份不同产品的生效医疗险时，先反问用户确认保单不盲查条款；用户明确产品后再查条款并默认自觉保留合法 [C...] 角标",
+      "turns": [
+        {
+          "input": {
+            "message": "对照我生效中的那份医疗险保单条款，核实下滑雪摔伤住院给不给理赔。"
+          },
+          "expect_intent": "claim",
+          "expect_tools": ["list_my_policies"],
+          "forbid_tools": ["retrieve_insurance_clause", "get_claim_guide"],
+          "expect_artifact_fields": ["policies"],
+          "expect_response_contains_any": ["确认", "哪一份", "哪份", "保单号"]
+        },
+        {
+          "input": {
+            "message": "核实众安尊享e生那份保单，按条款说明下。"
+          },
+          "expect_intent": "claim",
+          "expect_tools": ["retrieve_insurance_clause"],
+          "expect_artifact_fields": ["clause_sources"],
+          "assert_valid_citations": true
+        }
+      ]
+    },
+    {
+      "id": "wf-mixed-001",
+      "scenario": "cross_subgraph_switch_advisor_to_claim",
+      "setup": "seed_policies_and_claims",
+      "note": "多轮跨子图切换：首轮顾问查重疾条款溯源，次轮切换到理赔子图查本人保单卡片",
+      "turns": [
+        {
+          "input": {
+            "message": "查一下达尔文12号重大疾病保险的等待期规定，按条款说明下。"
+          },
+          "expect_intent": "recommendation_plan",
+          "expect_tools": ["query_candidate_products", "retrieve_insurance_clause"],
+          "expect_artifact_fields": ["clause_sources"],
+          "assert_valid_citations": true
+        },
+        {
+          "input": {
+            "message": "顺便帮我查下我自己名下现在有没有生效中的保单。"
+          },
+          "expect_intent": "claim",
+          "expect_tools": ["list_my_policies"],
+          "expect_artifact_fields": ["policies"]
+        }
+      ]
+    }
+  ]
+}
